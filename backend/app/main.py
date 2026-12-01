@@ -1,0 +1,36 @@
+import logging
+import uuid
+from collections.abc import Awaitable, Callable
+
+from fastapi import FastAPI, Request, Response
+from fastapi.middleware.cors import CORSMiddleware
+
+from app.api import health
+from app.config import get_settings
+from app.logging_setup import request_id_var, setup_logging
+
+settings = get_settings()
+setup_logging(settings.log_level)
+log = logging.getLogger("leasemate")
+
+app = FastAPI(title="LeaseMate API")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[o.strip() for o in settings.cors_origins.split(",")],
+    allow_methods=["GET", "POST"],
+    allow_headers=["*"],
+)
+app.include_router(health.router)
+
+
+@app.middleware("http")
+async def request_id_middleware(
+    request: Request, call_next: Callable[[Request], Awaitable[Response]]
+) -> Response:
+    """Give every request an id: reuse the caller's X-Request-ID or make one, log it, echo it."""
+    request_id = request.headers.get("X-Request-ID") or uuid.uuid4().hex
+    request_id_var.set(request_id)
+    response = await call_next(request)
+    response.headers["X-Request-ID"] = request_id
+    log.info("%s %s -> %s", request.method, request.url.path, response.status_code)
+    return response
