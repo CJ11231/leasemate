@@ -12,6 +12,8 @@ make up            # api :8000, frontend :5173, postgres :5432
 curl localhost:8000/health
 ```
 
+Then open http://localhost:5173 (chat, evaluation results, ops page).
+
 Local checks (same as CI): `make setup` once, then `make check`.
 
 ## Knowledge base and retrieval (M1)
@@ -159,3 +161,24 @@ was corrected where the saved answers showed it was wrong; all four configuratio
 the same version (details in the report). Next: the remaining failures are English questions
 answered (partly) in German.
 
+## Frontend (M7)
+
+React + TypeScript, plain CSS, no UI library or router (three pages, hash routing). The UI calls
+the API under `/api` (Vite proxy in dev, nginx in Docker), so the browser sees one origin.
+
+- **Chat** (`#/`): each answer shows its citations (expandable to the retrieved chunk and its
+  score), a "How I got this" panel (tool calls with arguments and results, guardrail events,
+  stop reason, model and prompt version) and latency, tokens and cost per answer. The DE/EN
+  toggle switches the interface; the assistant answers in the language of the question. The
+  API's error codes `budget_exhausted` and `rate_limited` become friendly DE/EN messages (with
+  the `Retry-After` wait). Answers are rendered as React elements, never as HTML.
+- **Evaluation** (`#/evals`): the M6 results (87.0 % → 99.1 %), the step table and the loop-bug
+  story, for readers who don't open `evals/report.md`. The numbers are static
+  (`frontend/src/evalData.ts`) and come from that report.
+- **Ops** (`#/ops`): today's requests (with cache hits, guardrail blocks and errors), latency
+  p50/p95 and average cost over requests that called the LLM (cache hits would pull both down),
+  spend vs. daily budget, guardrail events by type and the last 20 requests. Data comes from
+  `GET /ops/summary`, read-only SELECTs on `requests`. Because it returns (redacted) customer
+  questions, it needs `Authorization: Bearer $OPS_TOKEN`; the token is kept in the tab's
+  `sessionStorage`, never in the URL. With `OPS_TOKEN` unset the endpoint answers 404, so
+  forgetting the variable turns the page off instead of opening it.

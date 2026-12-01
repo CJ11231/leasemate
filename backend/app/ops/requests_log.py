@@ -223,3 +223,72 @@ class RequestStore:
         ).fetchone()
         assert row is not None
         return Decimal(row[0])
+
+    # --- reads for the ops page (M7) -------------------------------------------------------------
+
+    def stats_today(self, timezone: str) -> dict[str, Any]:
+        """Counts, latency percentiles and cost since local midnight.
+
+        Latency and average cost are over requests that called the LLM: cache hits (about 1 ms,
+        cost 0) and guardrail blocks would otherwise pull both down. percentile_disc is the
+        nearest-rank percentile, the same definition as the eval report.
+        """
+        cur = self.conn.execute(
+            """
+            SELECT
+                count(*) AS requests,
+                count(*) FILTER (WHERE cache_hit) AS cache_hits,
+                count(*) FILTER (WHERE stop_reason = 'llm_error') AS llm_errors,
+                count(*) FILTER (
+                    WHERE NOT cache_hit AND llm_calls = 0 AND stop_reason <> 'llm_error'
+                ) AS blocked,
+                count(*) FILTER (WHERE llm_calls > 0) AS llm_requests,
+                percentile_disc(0.5) WITHIN GROUP (ORDER BY latency_total_ms)
+                    FILTER (WHERE llm_calls > 0) AS latency_p50_ms,
+                percentile_disc(0.95) WITHIN GROUP (ORDER BY latency_total_ms)
+                    FILTER (WHERE llm_calls > 0) AS latency_p95_ms,
+                (avg(cost_chf) FILTER (WHERE llm_calls > 0))::NUMERIC(14, 8) AS avg_cost_chf,
+                COALESCE(sum(cost_chf), 0) AS spent_chf
+            FROM requests
+            WHERE created_at >= date_trunc('day', now(), %s)
+            """,
+            (timezone,),
+        )
+        row = cur.fetchone()
+        assert row is not None and cur.description is not None
+        return dict(zip((c.name for c in cur.description), row, strict=True))
+
+    def guardrail_counts_today(self, timezone: str) -> list[tuple[str, int]]:
+        """How often each guardrail event type fired since local midnight, most frequent first."""
+        rows = self.conn.execute(
+            """
+            SELECT e->>'type' AS type, count(*) AS n
+            FROM requests, jsonb_array_elements(guardrail_events) AS e
+            WHERE created_at >= date_trunc('day', now(), %s)
+            GROUP BY 1
+            ORDER BY n DESC, type
+            """,
+            (timezone,),
+        ).fetchall()
+        return [(str(t), int(n)) for t, n in rows]
+
+    def recent(self, limit: int = 20) -> list[dict[str, Any]]:
+        """The newest rows, without the answer text. Event and tool lists are reduced to names."""
+        cur = self.conn.execute(
+            """
+            SELECT
+                created_at, question_redacted, language, stop_reason, cache_hit, llm_calls,
+                latency_total_ms, cost_chf,
+                ARRAY(SELECT e->>'type' FROM jsonb_array_elements(guardrail_events) AS e)
+                    AS guardrail_events,
+                ARRAY(SELECT t->>'name' FROM jsonb_array_elements(tool_calls) AS t)
+                    AS tools
+            FROM requests
+            ORDER BY id DESC
+            LIMIT %s
+            """,
+            (limit,),
+        )
+        assert cur.description is not None
+        names = [c.name for c in cur.description]
+        return [dict(zip(names, row, strict=True)) for row in cur.fetchall()]

@@ -79,6 +79,10 @@ class Settings(BaseSettings):
     cache_ttl_s: float = 3600.0
     cache_max_entries: int = 500
 
+    # Ops page (M7). GET /ops/summary returns redacted questions, so it needs this bearer token.
+    # Unset: the endpoint answers 404 (off), never open by accident.
+    ops_token: SecretStr | None = None
+
 
 @lru_cache
 def get_settings() -> Settings:

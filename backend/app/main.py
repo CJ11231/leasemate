@@ -5,7 +5,7 @@ from collections.abc import Awaitable, Callable
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import chat, health
+from app.api import chat, health, ops
 from app.api.errors import ApiError, api_error_handler
 from app.config import get_settings
 from app.logging_setup import request_id_var, setup_logging
@@ -24,6 +24,7 @@ app.add_middleware(
 )
 app.include_router(health.router)
 app.include_router(chat.router)
+app.include_router(ops.router)
 
 
 @app.middleware("http")
