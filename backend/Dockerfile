@@ -6,6 +6,7 @@ WORKDIR /srv
 # Install dependencies first so this layer is cached until pyproject.toml changes.
 COPY pyproject.toml ./
 COPY app ./app
+COPY prompts ./prompts
 # CPU-only torch first: the default Linux wheel bundles ~2 GB of CUDA libraries we cannot use.
 RUN pip install --no-cache-dir --upgrade pip \
     && pip install --no-cache-dir torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu \

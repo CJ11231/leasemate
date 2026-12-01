@@ -3,7 +3,9 @@
 from decimal import Decimal
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -27,6 +29,29 @@ class Settings(BaseSettings):
 
     # Swiss VAT in percent, applied to leasing rates by the rate tool.
     vat_pct: Decimal = Decimal("8.1")
+
+    # LLM provider. The key is read from the environment / repo-root .env only. SecretStr keeps
+    # it out of reprs and logs; it is unwrapped in exactly one place (AnthropicLLM.from_settings).
+    llm_provider: Literal["anthropic"] = "anthropic"
+    anthropic_api_key: SecretStr | None = None
+    llm_model: str = "claude-haiku-5-5"
+    # Effort controls how much the model thinks (and so output tokens and latency).
+    llm_effort: Literal["low", "medium", "high", "xhigh", "max"] = "low"
+    llm_max_output_tokens: int = 4096  # per call; thinking counts toward it
+    llm_max_retries: int = 2  # SDK retries with backoff on connection errors, 429 and 5xx
+
+    # Prices in USD per million tokens, for cost tracking. Claude Haiku 5.5, prompts up to 100K
+    # tokens (ours stay far below: see agent_max_total_tokens). Cache reads 0.1x input, 5-minute
+    # cache writes 1.25x input.
+    llm_price_input_usd_per_mtok: Decimal = Decimal("0.10")
+    llm_price_output_usd_per_mtok: Decimal = Decimal("0.50")
+    llm_price_cache_read_usd_per_mtok: Decimal = Decimal("0.01")
+    llm_price_cache_write_usd_per_mtok: Decimal = Decimal("0.125")
+
+    # Agent loop limits (per /chat request).
+    agent_max_iterations: int = 5  # LLM calls
+    agent_max_total_tokens: int = 50_000  # input + output, summed over all calls
+    agent_timeout_s: float = 45.0
 
 
 @lru_cache

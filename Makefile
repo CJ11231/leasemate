@@ -1,6 +1,6 @@
 PY = backend/.venv/bin
 
-.PHONY: setup up down lint typecheck test test-model ingest search audit frontend check
+.PHONY: setup up down lint typecheck test test-model ingest search chat audit frontend check
 
 setup:
 	python3 -m venv backend/.venv
@@ -34,6 +34,11 @@ ingest:
 # Try retrieval by hand: make search q="Was kostet ein Mehrkilometer?"
 search:
 	docker compose run --rm api python -m app.search_cli "$(q)"
+
+# Ask the agent with the real LLM (costs money; needs ANTHROPIC_API_KEY in .env):
+# make chat q="Was kostet ein Mehrkilometer?"
+chat:
+	docker compose run --rm api python -m app.chat_cli "$(q)"
 
 audit:
 	cd backend && .venv/bin/pip-audit

@@ -1,16 +1,27 @@
 import os
 from collections.abc import Iterator
 from pathlib import Path
+from typing import Any
 
 import psycopg
 import pytest
 from psycopg.conninfo import make_conninfo
 
-from app.config import get_settings
+from app.api.chat import _llm
+from app.config import Settings, get_settings
+from app.llm.anthropic_client import AnthropicLLM
 from app.rag.store import ensure_schema
 
 DOCS_DIR = Path(__file__).resolve().parents[2] / "data" / "docs"
 DIM = 384
+
+
+def make_settings(**overrides: Any) -> Settings:
+    """Settings from defaults + overrides only: ignores .env, so tests never see a real key.
+
+    (Environment variables would still apply; anthropic_api_key can be overridden explicitly.)
+    """
+    return Settings(_env_file=None, **overrides)  # type: ignore[call-arg]  # pydantic-settings kwarg
 
 
 def skip_or_fail(reason: str) -> None:
@@ -18,6 +29,23 @@ def skip_or_fail(reason: str) -> None:
     if os.environ.get("CI"):
         pytest.fail(reason)
     pytest.skip(reason)
+
+
+@pytest.fixture(autouse=True)
+def no_real_llm(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch) -> None:
+    """No test may build a real LLM client, even though .env may hold a real key locally.
+
+    `AnthropicLLM.from_settings` is the only place a real client is created (via make_llm).
+    Adapter tests build `AnthropicLLM` directly around a client with a mock HTTP transport.
+    """
+    _llm.cache_clear()
+    if request.node.get_closest_marker("allow_llm_factory"):
+        return
+
+    def refuse(*args: object, **kwargs: object) -> None:
+        raise AssertionError("tests must not create a real LLM client; use FakeLLM")
+
+    monkeypatch.setattr(AnthropicLLM, "from_settings", refuse)
 
 
 @pytest.fixture(scope="session")

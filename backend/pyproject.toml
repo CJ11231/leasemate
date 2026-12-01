@@ -9,6 +9,7 @@ dependencies = [
     "uvicorn==0.55.0",
     "pydantic-settings==2.16.3",
     "psycopg[binary]==3.3.9",
+    "anthropic==2.15.0",
 ]
 
 [project.optional-dependencies]
@@ -27,7 +28,7 @@ dev = [
 ]
 
 [tool.setuptools]
-packages = ["app", "app.api", "app.rag", "app.tools"]
+packages = ["app", "app.agent", "app.api", "app.llm", "app.rag", "app.tools"]
 
 [tool.ruff]
 line-length = 100
@@ -52,4 +53,7 @@ testpaths = ["tests"]
 pythonpath = ["."]
 # Tests that need the real embedding model are opt-in: `make test-model`.
 addopts = "-m 'not model'"
-markers = ["model: needs the real embedding model (slow, downloads it on first run)"]
+markers = [
+    "model: needs the real embedding model (slow, downloads it on first run)",
+    "allow_llm_factory: lift the no-real-LLM guard (only for tests that build no client)",
+]

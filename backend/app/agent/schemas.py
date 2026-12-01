@@ -1,0 +1,54 @@
+"""The structured output of one /chat request (SPEC §5)."""
+
+from decimal import Decimal
+from typing import Any
+
+from pydantic import BaseModel
+
+
+class Citation(BaseModel):
+    doc_id: str
+    title: str
+    section: str
+    language: str
+
+
+class ToolCallRecord(BaseModel):
+    name: str
+    args: dict[str, Any]
+    result: dict[str, Any]
+    is_error: bool
+    duration_ms: float
+
+
+class GuardrailEvent(BaseModel):
+    type: str  # e.g. "iteration_limit", "token_cap", "timeout", "unknown_citation"
+    detail: str
+
+
+class UsageOut(BaseModel):
+    input_tokens: int
+    output_tokens: int
+    cache_read_tokens: int
+    cache_write_tokens: int
+    llm_calls: int
+    cost_usd: Decimal
+
+
+class Latency(BaseModel):
+    total: float  # milliseconds
+    llm: float
+    retrieval: float  # search_documents (embedding + vector search)
+    tools: float  # all other tools
+
+
+class AgentResult(BaseModel):
+    answer: str
+    citations: list[Citation]
+    tool_calls: list[ToolCallRecord]
+    guardrail_events: list[GuardrailEvent]
+    usage: UsageOut
+    latency_ms: Latency
+    model: str
+    prompt_version: str
+    stop_reason: str  # "answered" or the event type that ended the loop early
