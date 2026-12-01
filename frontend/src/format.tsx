@@ -5,18 +5,41 @@ import type { ReactNode } from "react";
 // can never inject markup.
 
 const INLINE = /(\*\*[^*]+\*\*|\[[^\]]+ § [^\]]+\])/g;
+const MARKER = /\[([^\]]+ § [^\]]+)\]/g;
 
-function inline(text: string): ReactNode[] {
+/** Renders one "Title § Section" source; the caller decides how (e.g. a numbered link). */
+export type CiteRenderer = (source: string, key: string) => ReactNode;
+
+/** The sources inside one marker: "[A § x; B § y]" holds two. */
+function splitMarker(content: string): string[] {
+  const parts = content.split(/\s*;\s*/).filter((p) => p.includes(" § "));
+  return parts.length ? parts : [content];
+}
+
+/** Every cited source in the order it first appears in the text (duplicates included). */
+export function citedSources(text: string): string[] {
+  return [...text.matchAll(MARKER)].flatMap((m) => splitMarker(m[1]));
+}
+
+function inline(text: string, cite: CiteRenderer): ReactNode[] {
   return text.split(INLINE).map((part, i) => {
     if (part.startsWith("**") && part.endsWith("**")) return <strong key={i}>{part.slice(2, -2)}</strong>;
-    if (part.startsWith("[") && part.includes(" § ")) return <span key={i} className="cite-mark">{part.slice(1, -1)}</span>;
+    if (part.startsWith("[") && part.includes(" § ")) {
+      return <span key={i}>{splitMarker(part.slice(1, -1)).map((src, j) => cite(src, `${i}-${j}`))}</span>;
+    }
     return part;
   });
 }
 
+const plainCite: CiteRenderer = (source, key) => (
+  <span key={key} className="cite-mark">
+    {source}
+  </span>
+);
+
 const BULLET = /^\s*(?:[-*•]|\d+[.)])\s+/;
 
-export function Answer({ text }: { text: string }) {
+export function Answer({ text, cite = plainCite }: { text: string; cite?: CiteRenderer }) {
   const blocks: ReactNode[] = [];
   let list: { ordered: boolean; items: string[] } | null = null;
   let para: string[] = [];
@@ -28,7 +51,7 @@ export function Answer({ text }: { text: string }) {
           {para.map((line, i) => (
             <span key={i}>
               {i > 0 && <br />}
-              {inline(line)}
+              {inline(line, cite)}
             </span>
           ))}
         </p>,
@@ -38,7 +61,7 @@ export function Answer({ text }: { text: string }) {
   };
   const flushList = () => {
     if (list) {
-      const items = list.items.map((item, i) => <li key={i}>{inline(item)}</li>);
+      const items = list.items.map((item, i) => <li key={i}>{inline(item, cite)}</li>);
       blocks.push(list.ordered ? <ol key={blocks.length}>{items}</ol> : <ul key={blocks.length}>{items}</ul>);
       list = null;
     }
@@ -73,7 +96,7 @@ export function chf(value: string | number | null | undefined): string {
   if (value === null || value === undefined) return "–";
   const n = Number(value);
   if (n === 0) return "CHF 0";
-  const digits = n < 0.01 ? 5 : n < 1 ? 3 : 2;
+  const digits = n < 0.01 ? 5 : n < 0.1 ? 3 : 2;
   return `CHF ${n.toFixed(digits)}`;
 }
 

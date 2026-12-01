@@ -18,7 +18,10 @@ export default function App() {
   const s = STRINGS[lang];
 
   useEffect(() => {
-    const onHash = () => setPage(pageFromHash());
+    const onHash = () => {
+      setPage(pageFromHash());
+      window.scrollTo(0, 0); // a new page starts at its top, not at the old page's scroll position
+    };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
@@ -32,8 +35,10 @@ export default function App() {
 
   return (
     <>
-      <div className="banner" role="note">
-        {s.disclaimer}
+      <div className="banner" role="note" title={s.disclaimer}>
+        <span className="banner-full">{s.disclaimer}</span>
+        {/* Narrow screens: one line; the full sentence stays in the title and the README. */}
+        <span className="banner-short">{s.disclaimerShort}</span>
       </div>
       <header className="topbar">
         <div className="topbar-inner">

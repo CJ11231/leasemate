@@ -41,7 +41,7 @@ export default function Ops({ s }: { s: Strings }) {
     return (
       <div className="page ops">
         <h2>{o.title}</h2>
-        <p className="muted">{o.intro}</p>
+        <p className="muted">{o.internal}</p>
         <form
           className="token-form"
           onSubmit={(e) => {
@@ -60,6 +60,17 @@ export default function Ops({ s }: { s: Strings }) {
           </button>
         </form>
         {error}
+        <figure className="preview">
+          <figcaption>{o.previewCaption}</figcaption>
+          <div className="preview-frame">
+            <span className="preview-badge" aria-hidden="true">
+              {o.previewBadge}
+            </span>
+            <a href="/ops-preview.png" target="_blank" rel="noreferrer">
+              <img src="/ops-preview.png" alt={o.previewAlt} width={1112} height={962} loading="lazy" />
+            </a>
+          </div>
+        </figure>
       </div>
     );
   }
@@ -105,7 +116,7 @@ function Dashboard({ summary, s }: { summary: OpsSummary; s: Strings }) {
   const maxEvents = Math.max(1, ...summary.guardrail_events.map((e) => e.count));
 
   return (
-    <>
+    <div className="dashboard">
       <h3 className="section-title">{o.today(t.timezone)}</h3>
       <div className="tiles">
         <div className="tile">
@@ -128,7 +139,7 @@ function Dashboard({ summary, s }: { summary: OpsSummary; s: Strings }) {
         <div className="tile">
           <div className="tile-label">{o.spend}</div>
           <div className="tile-value">
-            {chf(t.spent_chf)} <span className="tile-sep">/</span> {chf(t.budget_chf)}
+            {chf(t.spent_chf)} <span className="tile-of">/ {chf(t.budget_chf)}</span>
           </div>
           <div
             className={`meter meter-${level}`}
@@ -208,6 +219,6 @@ function Dashboard({ summary, s }: { summary: OpsSummary; s: Strings }) {
           </table>
         </div>
       )}
-    </>
+    </div>
   );
 }

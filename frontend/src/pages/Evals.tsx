@@ -5,6 +5,9 @@ const TEXT = {
   de: {
     title: "Evaluation",
     kicker: "Alle Checks bestanden",
+    summary:
+      "Der Assistent besteht alle regelbasierten Checks in 99.1 % von 108 Testläufen, nach 87.0 % zu Beginn. Den grössten Sprung brachte ein Bug-Fix im Agent-Loop, den erst die Evaluation sichtbar machte, nicht das Feintuning des Prompts.",
+    details: "Details: wie die Evaluation den Bug fand",
     method:
       "36 Testfälle × 3 Durchläufe pro Konfiguration gegen das echte Modell (Claude Haiku 5.5), bewertet mit regelbasierten Checks: Fakten, Zitate, Tool-Aufrufe, Ablehnungen, Zahlen-Grounding, Sprache. Ein kompletter Lauf kostet rund USD 0.10.",
     steps: "Schritt für Schritt",
@@ -26,6 +29,9 @@ const TEXT = {
   en: {
     title: "Evaluation",
     kicker: "All checks passing",
+    summary:
+      "The assistant passes every rule-based check in 99.1 % of 108 test runs, up from 87.0 % at the start. The biggest gain came from a bug fix in the agent loop that only the eval exposed, not from prompt tuning.",
+    details: "Details: how the eval found the bug",
     method:
       "36 test cases × 3 runs per configuration against the real model (Claude Haiku 5.5), scored with rule-based checks: facts, citations, tool calls, refusals, number grounding, language. A full run costs about USD 0.10.",
     steps: "Step by step",
@@ -63,7 +69,8 @@ export default function Evals({ lang }: { lang: Lang }) {
           <span className="hero-after">{last.pass.toFixed(1)} %</span>
         </div>
         <div className="hero-label">{t.kicker}</div>
-        <p className="muted">{t.method}</p>
+        <p className="hero-summary">{t.summary}</p>
+        <p className="muted small">{t.method}</p>
       </section>
 
       <h3 className="section-title">{t.steps}</h3>
@@ -98,13 +105,18 @@ export default function Evals({ lang }: { lang: Lang }) {
       </div>
       <p className="muted small">{t.noise}</p>
 
-      <h3 className="section-title">{t.storyTitle}</h3>
-      <ol className="story">
-        {t.story.map((p, i) => (
-          <li key={i}>{p}</li>
-        ))}
-      </ol>
-      <p className="muted">{t.next}</p>
+      <details className="story-details">
+        <summary>{t.details}</summary>
+        <div className="story-body">
+          <h3>{t.storyTitle}</h3>
+          <ol className="story">
+            {t.story.map((p, i) => (
+              <li key={i}>{p}</li>
+            ))}
+          </ol>
+          <p className="muted">{t.next}</p>
+        </div>
+      </details>
 
       <h3 className="section-title">{t.metrics}</h3>
       <div className="table-wrap">

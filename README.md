@@ -166,14 +166,16 @@ answered (partly) in German.
 React + TypeScript, plain CSS, no UI library or router (three pages, hash routing). The UI calls
 the API under `/api` (Vite proxy in dev, nginx in Docker), so the browser sees one origin.
 
-- **Chat** (`#/`): each answer shows its citations (expandable to the retrieved chunk and its
-  score), a "How I got this" panel (tool calls with arguments and results, guardrail events,
+- **Chat** (`#/`): inline sources appear as numbered markers ([1], [2]; same source, same
+  number) that open the matching entry in the sources list, which expands to the retrieved chunk
+  and its score. A "How I got this" panel (tool calls with arguments and results, guardrail events,
   stop reason, model and prompt version) and latency, tokens and cost per answer. The DE/EN
   toggle switches the interface; the assistant answers in the language of the question. The
   API's error codes `budget_exhausted` and `rate_limited` become friendly DE/EN messages (with
   the `Retry-After` wait). Answers are rendered as React elements, never as HTML.
-- **Evaluation** (`#/evals`): the M6 results (87.0 % → 99.1 %), the step table and the loop-bug
-  story, for readers who don't open `evals/report.md`. The numbers are static
+- **Evaluation** (`#/evals`): the M6 results (87.0 % → 99.1 %) with a two-sentence summary, the
+  step table, and the loop-bug story behind a "Details" toggle, for readers who don't open
+  `evals/report.md`. The numbers are static
   (`frontend/src/evalData.ts`) and come from that report.
 - **Ops** (`#/ops`): today's requests (with cache hits, guardrail blocks and errors), latency
   p50/p95 and average cost over requests that called the LLM (cache hits would pull both down),
@@ -181,4 +183,9 @@ the API under `/api` (Vite proxy in dev, nginx in Docker), so the browser sees o
   `GET /ops/summary`, read-only SELECTs on `requests`. Because it returns (redacted) customer
   questions, it needs `Authorization: Bearer $OPS_TOKEN`; the token is kept in the tab's
   `sessionStorage`, never in the URL. With `OPS_TOKEN` unset the endpoint answers 404, so
-  forgetting the variable turns the page off instead of opening it.
+  forgetting the variable turns the page off instead of opening it. Without a token the page
+  shows a static preview image with sample data (`frontend/public/ops-preview.png`, no real
+  requests).
+
+nginx serves `index.html` with `Cache-Control: no-cache` and the content-hashed `/assets/*` as
+immutable for a year, so a new deploy is picked up on the next page load.

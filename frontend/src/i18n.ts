@@ -6,6 +6,7 @@ export type Lang = "de" | "en";
 const de = {
   disclaimer:
     "Fiktives Unternehmen mit synthetischen Dokumenten. Keine Verbindung zu einem realen Leasinganbieter.",
+  disclaimerShort: "Fiktive Firma · synthetische Daten · kein realer Anbieter",
   tagline: "KI-Leasingassistent der Alpina Auto Leasing AG",
   nav: { chat: "Chat", evals: "Evaluation", ops: "Betrieb" },
 
@@ -60,6 +61,12 @@ const de = {
     title: "Betrieb",
     intro:
       "Live aus der Tabelle requests. Geschützt per Token, weil die (bereits anonymisierten) Fragen der Kundschaft angezeigt werden.",
+    internal:
+      "Das ist das interne Betriebs-Dashboard für das Team: Nutzung, Antwortzeiten, Kosten gegenüber dem Tagesbudget und ausgelöste Guardrails. Ohne Token sehen Sie unten eine Vorschau mit Beispieldaten.",
+    previewCaption: "Vorschau mit Beispieldaten (keine echten Anfragen)",
+    previewBadge: "Beispieldaten",
+    previewAlt:
+      "Vorschau des Ops-Dashboards: Kennzahlen des Tages, Antwortzeiten, Kosten, Budget, Guardrail-Ereignisse und die letzten Anfragen, mit Beispieldaten",
     tokenLabel: "Ops-Token",
     open: "Öffnen",
     refresh: "Aktualisieren",
@@ -99,6 +106,7 @@ export type Strings = typeof de;
 const en: Strings = {
   disclaimer:
     "Fictional company with synthetic documents. Not affiliated with any real leasing provider.",
+  disclaimerShort: "Fictional company · synthetic data · no real provider",
   tagline: "AI leasing assistant for Alpina Auto Leasing AG",
   nav: { chat: "Chat", evals: "Evaluation", ops: "Ops" },
 
@@ -150,6 +158,12 @@ const en: Strings = {
     title: "Ops",
     intro:
       "Live from the requests table. Token-protected, because it shows customers' (already redacted) questions.",
+    internal:
+      "This is the internal operations dashboard for the team: usage, latency, cost against the daily budget and guardrail triggers. Without a token you see a preview with sample data below.",
+    previewCaption: "Preview with sample data (no real requests)",
+    previewBadge: "Sample data",
+    previewAlt:
+      "Preview of the ops dashboard: today's figures, latency, cost, budget, guardrail events and the latest requests, with sample data",
     tokenLabel: "Ops token",
     open: "Open",
     refresh: "Refresh",

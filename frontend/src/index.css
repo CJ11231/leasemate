@@ -118,6 +118,10 @@ button.ghost {
   text-align: center;
 }
 
+.banner-short {
+  display: none;
+}
+
 .topbar {
   background: var(--surface);
   border-bottom: 1px solid var(--border);
@@ -354,6 +358,41 @@ button.ghost {
   -webkit-box-decoration-break: clone;
 }
 
+.cite-ref {
+  font-size: 0.75em;
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: none;
+  vertical-align: super;
+  line-height: 0;
+  padding: 0 0.1em;
+  border-radius: 3px;
+}
+
+.cite-ref:hover,
+.cite-ref:focus-visible {
+  background: var(--accent-soft);
+  text-decoration: underline;
+}
+
+.cite-num {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.citation.flash {
+  animation: flash 1.2s ease-out;
+}
+
+@keyframes flash {
+  from {
+    background: var(--mark-track);
+    border-color: var(--mark);
+  }
+}
+
 .thinking {
   margin: 0;
   color: var(--ink-2);
@@ -376,7 +415,8 @@ button.ghost {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dots {
+  .dots,
+  .citation.flash {
     animation: none;
   }
 }
@@ -623,6 +663,50 @@ ul.tool-result {
   min-width: 18rem;
 }
 
+.preview {
+  margin: 1.5rem 0 0;
+}
+
+.preview figcaption {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-2);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 0.5rem;
+}
+
+.preview-frame {
+  position: relative;
+}
+
+.preview-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--page);
+  padding: 0.75rem;
+}
+
+.preview-badge {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  background: var(--notice-bg);
+  border: 1px solid var(--notice-border);
+  color: #7a4b0c;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+}
+
+.dashboard > .section-title:first-child {
+  margin-top: 1rem;
+}
+
 .tiles {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
@@ -653,6 +737,13 @@ ul.tool-result {
 .tile-sep {
   color: var(--ink-2);
   font-weight: 400;
+}
+
+.tile-of {
+  font-size: 0.95rem;
+  font-weight: 400;
+  color: var(--ink-2);
+  white-space: nowrap;
 }
 
 .tile-note {
@@ -765,7 +856,7 @@ table.data {
 }
 
 .data .question {
-  max-width: 26rem;
+  max-width: 20rem;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -816,6 +907,33 @@ table.data {
   max-width: 48rem;
 }
 
+.hero .hero-summary {
+  font-size: 1.02rem;
+  margin-bottom: 0.6rem;
+}
+
+.story-details {
+  margin-top: 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.story-details > summary {
+  padding: 0.7rem 1rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.story-body {
+  padding: 0 1rem 0.5rem;
+}
+
+.story-body h3 {
+  font-size: 0.95rem;
+  margin: 0.25rem 0 0.6rem;
+}
+
 .steps .pass-col {
   width: 16rem;
 }
@@ -849,6 +967,22 @@ table.data {
 /* --- small screens ---------------------------------------------------------------------------- */
 
 @media (max-width: 640px) {
+  .banner {
+    padding: 0.3rem 0.75rem;
+    font-size: 0.75rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .banner-full {
+    display: none;
+  }
+
+  .banner-short {
+    display: inline;
+  }
+
   .topbar-inner {
     flex-wrap: wrap;
     gap: 0.5rem 1rem;
@@ -887,6 +1021,28 @@ table.data {
 
   .page-head {
     flex-direction: column;
+  }
+
+  /* Step table: the percentages carry it; the bars need more width than a phone has. */
+  .steps .pass-col {
+    width: auto;
+  }
+
+  .steps .bar-track {
+    display: none;
+  }
+
+  .pass-cell {
+    grid-template-columns: 1fr;
+  }
+
+  .steps td:nth-child(2) {
+    overflow-wrap: anywhere; /* "handoff_to_advisor" would otherwise widen the table */
+  }
+
+  .data th,
+  .data td {
+    padding: 0.45rem 0.5rem;
   }
 
   .token-form input {
