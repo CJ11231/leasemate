@@ -13,3 +13,15 @@ curl localhost:8000/health
 ```
 
 Local checks (same as CI): `make setup` once, then `make check`.
+
+## Knowledge base and retrieval (M1)
+
+```bash
+make up                                      # at least the db: docker compose up -d db
+make ingest                                  # data/docs -> chunks + embeddings in Postgres (idempotent)
+make search q="Was kostet ein Mehrkilometer?"  # try retrieval by hand
+make test-model                              # smoke test with the real embedding model
+```
+
+Documents live in `data/docs/<doc_id>.<de|en>.md`; one chunk per `##` section. Embeddings come from
+`intfloat/multilingual-e5-small` (local, no API cost).

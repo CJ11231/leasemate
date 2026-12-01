@@ -1,11 +1,11 @@
 PY = backend/.venv/bin
 
-.PHONY: setup up down lint typecheck test audit frontend check
+.PHONY: setup up down lint typecheck test test-model ingest search audit frontend check
 
 setup:
 	python3 -m venv backend/.venv
 	$(PY)/pip install --upgrade pip
-	$(PY)/pip install -e "backend[dev]"
+	$(PY)/pip install -e "backend[dev,embeddings]"
 	cd frontend && npm ci
 
 up:
@@ -22,6 +22,18 @@ typecheck:
 
 test:
 	cd backend && .venv/bin/pytest -q
+
+# Needs Postgres (make up) and the real embedding model (downloaded on first run).
+test-model:
+	cd backend && .venv/bin/pytest -m model -s
+
+# Load data/docs into Postgres (safe to run repeatedly). Runs in the api container, like production.
+ingest:
+	docker compose run --rm api python -m app.ingest
+
+# Try retrieval by hand: make search q="Was kostet ein Mehrkilometer?"
+search:
+	docker compose run --rm api python -m app.search_cli "$(q)"
 
 audit:
 	cd backend && .venv/bin/pip-audit

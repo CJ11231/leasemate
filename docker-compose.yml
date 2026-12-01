@@ -6,7 +6,8 @@ services:
       POSTGRES_PASSWORD: leasemate # local dev only
       POSTGRES_DB: leasemate
     ports:
-      - "5432:5432"
+      # Host port is configurable in case a local Postgres already uses 5432 (set DB_PORT in .env).
+      - "${DB_PORT:-5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
@@ -21,6 +22,9 @@ services:
     env_file: .env
     environment:
       DATABASE_URL: postgresql://leasemate:leasemate@db:5432/leasemate
+      DOCS_DIR: /srv/data/docs
+    volumes:
+      - ./data:/srv/data:ro
     ports:
       - "8000:8000"
     depends_on:

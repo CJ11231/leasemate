@@ -8,12 +8,30 @@ on:
 jobs:
   backend:
     runs-on: ubuntu-latest
+    services:
+      # The same image as docker-compose, for the retrieval integration tests.
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: leasemate
+          POSTGRES_PASSWORD: leasemate
+          POSTGRES_DB: leasemate
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U leasemate -d leasemate"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      # CI=true is set by GitHub: tests that need Postgres or the tokenizer fail instead of skipping.
+      DATABASE_URL: postgresql://leasemate:leasemate@localhost:5432/leasemate
     defaults:
       run:
         working-directory: backend
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
           cache: pip
@@ -31,8 +49,8 @@ jobs:
       run:
         working-directory: frontend
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: "24"
           cache: npm
@@ -43,6 +61,6 @@ jobs:
   docker:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: docker build -t leasemate-api backend
       - run: docker build -t leasemate-frontend frontend

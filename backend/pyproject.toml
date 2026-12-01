@@ -12,7 +12,13 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+# The real embedding model. Optional so CI (which uses FakeEmbedder) stays light; the Docker
+# image installs it together with the CPU-only build of torch.
+embeddings = [
+    "sentence-transformers==6.3.0",
+]
 dev = [
+    "tokenizers==0.23.3",
     "pytest==9.2.0",
     "httpx2==2.17.0",
     "ruff==0.17.6",
@@ -21,7 +27,7 @@ dev = [
 ]
 
 [tool.setuptools]
-packages = ["app", "app.api"]
+packages = ["app", "app.api", "app.rag", "app.tools"]
 
 [tool.ruff]
 line-length = 100
@@ -34,6 +40,16 @@ select = ["E", "F", "I", "B", "UP"]
 strict = true
 python_version = "3.13"
 
+# Treated as untyped in every environment, so mypy gives the same answer in CI (not installed)
+# and locally (installed).
+[[tool.mypy.overrides]]
+module = ["sentence_transformers", "sentence_transformers.*"]
+follow_imports = "skip"
+ignore_missing_imports = true
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+# Tests that need the real embedding model are opt-in: `make test-model`.
+addopts = "-m 'not model'"
+markers = ["model: needs the real embedding model (slow, downloads it on first run)"]
