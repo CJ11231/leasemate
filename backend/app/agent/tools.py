@@ -5,6 +5,7 @@ Validation does not rely on them: every call still goes through the Pydantic mod
 app/tools/, and invalid input comes back to the model as an error result it can act on.
 """
 
+import json
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from decimal import Decimal
@@ -12,6 +13,8 @@ from typing import Annotated, Any
 
 from pydantic import BaseModel, ConfigDict, StringConstraints, ValidationError
 
+from app.agent.schemas import GuardrailEvent
+from app.guardrails.injection import find_injection
 from app.llm.base import ToolCall, ToolSpec
 from app.rag.store import SearchHit
 from app.tools.rate import leasing_rate_tool
@@ -111,6 +114,13 @@ TOOLS: list[ToolSpec] = [
 ]
 
 
+# Everything the model reads about the tools. Figures in here ("0 to 30 %", "12 to 60 months")
+# are trusted sources for number grounding.
+TOOL_TEXT = "\n".join(
+    f"{t.name}: {t.description}\n{json.dumps(t.input_schema, ensure_ascii=False)}" for t in TOOLS
+)
+
+
 class HandoffArgs(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -138,13 +148,66 @@ class ToolContext:
 
     search: Callable[[SearchArgs], list[SearchHit]]
     vat_pct: Decimal
+    min_score: float  # retrieval threshold (settings.retrieval_min_score)
 
 
 @dataclass
 class ToolOutcome:
     result: dict[str, Any]  # JSON-serialisable; sent to the model and returned in tool_calls[]
     is_error: bool
-    hits: list[SearchHit] = field(default_factory=list)  # only for search_documents
+    hits: list[SearchHit] = field(default_factory=list)  # chunks the model was shown
+    events: list[GuardrailEvent] = field(default_factory=list)
+    low_relevance: bool = False  # search_documents found nothing above the threshold
+
+
+NOTHING_RELEVANT = (
+    "No sufficiently relevant documents were found. Do not answer from general knowledge."
+)
+
+
+def _search(args: SearchArgs, ctx: ToolContext) -> ToolOutcome:
+    """Run the search, then apply the two retrieval guardrails before the model sees anything.
+
+    1. A chunk that looks like a prompt injection is withheld (and reported).
+    2. If the best remaining score is below the threshold, the model gets no documents at all,
+       so it has nothing to improvise from.
+    """
+    events: list[GuardrailEvent] = []
+    shown: list[SearchHit] = []
+    for hit in ctx.search(args):
+        rule = find_injection(hit.text)
+        if rule:
+            events.append(
+                GuardrailEvent(
+                    type="injection_in_document", detail=f"{hit.doc_id} § {hit.section} ({rule})"
+                )
+            )
+        else:
+            shown.append(hit)
+
+    best = max((h.score for h in shown), default=None)
+    if best is None or best < ctx.min_score:
+        detail = "no results" if best is None else f"best score {best:.3f} < {ctx.min_score}"
+        events.append(GuardrailEvent(type="low_relevance", detail=detail))
+        return ToolOutcome(
+            {"ok": True, "documents": [], "note": NOTHING_RELEVANT},
+            is_error=False,
+            events=events,
+            low_relevance=True,
+        )
+
+    documents = [
+        {
+            "doc_id": h.doc_id,
+            "title": h.title,
+            "section": h.section,
+            "language": h.language,
+            "score": round(h.score, 3),
+            "text": h.text,
+        }
+        for h in shown
+    ]
+    return ToolOutcome({"ok": True, "documents": documents}, False, hits=shown, events=events)
 
 
 def _validation_errors(exc: ValidationError) -> dict[str, Any]:
@@ -164,19 +227,7 @@ def run_tool(call: ToolCall, ctx: ToolContext) -> ToolOutcome:
             args = SearchArgs.model_validate(call.arguments)
         except ValidationError as exc:
             return ToolOutcome(_validation_errors(exc), is_error=True)
-        hits = ctx.search(args)
-        documents = [
-            {
-                "doc_id": h.doc_id,
-                "title": h.title,
-                "section": h.section,
-                "language": h.language,
-                "score": round(h.score, 3),
-                "text": h.text,
-            }
-            for h in hits
-        ]
-        return ToolOutcome({"ok": True, "documents": documents}, is_error=False, hits=hits)
+        return _search(args, ctx)
 
     if call.name == RATE:
         result = leasing_rate_tool(call.arguments, ctx.vat_pct)

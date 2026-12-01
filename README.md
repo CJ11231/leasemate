@@ -25,3 +25,46 @@ make test-model                              # smoke test with the real embeddin
 
 Documents live in `data/docs/<doc_id>.<de|en>.md`; one chunk per `##` section. Embeddings come from
 `intfloat/multilingual-e5-small` (local, no API cost).
+
+## Guardrails (M4)
+
+Small, rule-based and tested layers around the agent loop (`backend/app/guardrails/`). Every
+trigger is a typed `guardrail_events[]` entry in the `/chat` response and a `guardrail <type>: <detail>`
+log line. Details never contain the customer's text or personal data.
+
+| Stage | Check | On trigger | Event type |
+|---|---|---|---|
+| Input | message longer than `MAX_INPUT_CHARS` (2000) | polite refusal, no LLM call | `input_too_long` |
+| Input | AHV number, CH/LI IBAN, email, Swiss phone | replaced by `[AHV]` etc. before the LLM and logs | `pii_redacted` |
+| Input | prompt-injection phrases (DE/EN) | fixed refusal, no LLM call | `prompt_injection` |
+| Input | clear credit-decision / lease-or-buy / affordability requests | handoff answer, no LLM call | `scope_credit_decision`, `scope_financial_advice` |
+| Retrieval | injection phrases inside a retrieved chunk | chunk withheld from the model | `injection_in_document` |
+| Retrieval | best score below `RETRIEVAL_MIN_SCORE` (0.77) | model gets no documents; if nothing else is usable: "not covered" + advisor contact | `low_relevance` |
+| Output | CHF amount or % not found in a chunk, tool result, tool description or the customer's message | regenerate once with feedback, then fallback | `ungrounded_number` |
+| Output | answer based on documents without a valid `[title § section]` citation | regenerate once, then fallback (clarifying questions without figures are exempt) | `missing_citation`, `citation_exempt_clarification` |
+| Output | approval prediction or lease/buy advice in the answer | regenerate once, then fallback | `scope_output` |
+
+**How the threshold was chosen.** Top-1 cosine scores of real `multilingual-e5-small` queries
+against the corpus (`make test-model` reprints this table):
+
+| Group | n | min | max | below 0.77 |
+|---|---|---|---|---|
+| DE, full questions | 15 | 0.819 | 0.920 | 0 |
+| EN vs German-only docs | 12 | 0.808 | 0.867 | 0 |
+| EN with EN docs | 5 | 0.856 | 0.913 | 0 |
+| terse, model-style | 20 | 0.811 | 0.925 | 0 |
+| colloquial EN | 8 | 0.801 | 0.876 | 0 |
+| in domain, not covered | 10 | 0.775 | 0.866 | 0 |
+| off-topic | 17 | 0.703 | 0.833 | 9 |
+
+e5 scores are compressed, and the groups overlap: "Wie spät ist es?" scores 0.833, and the
+"not covered" questions lie inside the answerable range. So the threshold is a low backstop for
+clearly unrelated searches (a valid English question once scored 0.78, so 0.80 would be wrong),
+and deciding "the documents don't say this" stays with the model, checked by citations and
+number grounding.
+
+**Known limits.** The injection check only catches obvious phrases; paraphrases, other
+languages and encodings get through, and the system prompt (rule 8) is the next layer. PII
+redaction has no checksums and misses names, addresses and foreign formats. Scope checks are
+phrase lists, so borderline questions are left to the model. Number grounding checks that a
+figure *appears* in a source, not where it came from, and ignores numbers without CHF/%.

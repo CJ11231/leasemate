@@ -33,7 +33,9 @@ def main() -> None:
         def search(search_args: SearchArgs) -> list[SearchHit]:
             return search_documents(search_args, embedder, conn)
 
-        ctx = ToolContext(search=search, vat_pct=settings.vat_pct)
+        ctx = ToolContext(
+            search=search, vat_pct=settings.vat_pct, min_score=settings.retrieval_min_score
+        )
         result = run_agent(args.question, llm, ctx, settings)
     print(result.model_dump_json(indent=2))
 

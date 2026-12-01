@@ -53,6 +53,12 @@ class Settings(BaseSettings):
     agent_max_total_tokens: int = 50_000  # input + output, summed over all calls
     agent_timeout_s: float = 45.0
 
+    # Guardrails (M4).
+    max_input_chars: int = 2000  # longer messages get a polite refusal and an event
+    # Below this top-1 cosine score a search counts as "nothing relevant". Tuned on real e5 scores
+    # (README "Guardrails"): valid DE/EN queries scored >= 0.80, clearly unrelated ones 0.70-0.77.
+    retrieval_min_score: float = 0.77
+
 
 @lru_cache
 def get_settings() -> Settings:

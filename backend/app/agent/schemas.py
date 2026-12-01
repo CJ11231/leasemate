@@ -22,7 +22,19 @@ class ToolCallRecord(BaseModel):
 
 
 class GuardrailEvent(BaseModel):
-    type: str  # e.g. "iteration_limit", "token_cap", "timeout", "unknown_citation"
+    """One guardrail trigger. `detail` never holds raw customer text or personal data.
+
+    Types:
+    - input: input_too_long, pii_redacted, prompt_injection, scope_credit_decision,
+      scope_financial_advice
+    - retrieval: low_relevance, injection_in_document
+    - output: ungrounded_number, missing_citation, citation_exempt_clarification,
+      unknown_citation, scope_output, output_fallback
+    - loop limits: iteration_limit, token_cap, timeout, llm_refusal, output_truncated,
+      empty_answer
+    """
+
+    type: str
     detail: str
 
 

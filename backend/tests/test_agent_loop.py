@@ -72,7 +72,9 @@ def run(
     clock: Clock | None = None,
     question: str = "Frage",  # no language signal: the base prompt is sent unchanged
 ) -> Any:
-    ctx = ToolContext(search=search or Search([KM]), vat_pct=D("8.1"))
+    ctx = ToolContext(
+        search=search or Search([KM]), vat_pct=D("8.1"), min_score=settings.retrieval_min_score
+    )
     return run_agent(question, llm, ctx, settings, clock=clock or Clock())
 
 
@@ -88,7 +90,10 @@ def test_an_english_question_sends_an_english_instruction_on_every_call() -> Non
     llm = FakeLLM(
         FakeLLM.calls_tools((SEARCH, {"query": "Standardzinssatz"})),
         FakeLLM.calls_tools((RATE, RATE_ARGS)),
-        FakeLLM.answer("Your monthly rate is CHF 764.32 incl. VAT."),
+        # Figures come from the rate tool (RATE_ARGS), the citation from the search hit.
+        FakeLLM.answer(
+            "Your monthly rate is CHF 557.46 incl. VAT [Kilometerregelung § Mehrkilometer]."
+        ),
     )
     result = run(llm, question=ENGLISH_RATE_QUESTION)
 
@@ -201,7 +206,7 @@ def test_handoff() -> None:
 def test_parallel_calls_are_all_run_and_answered_in_one_message() -> None:
     llm = FakeLLM(
         FakeLLM.calls_tools((SEARCH, {"query": "Zins"}), (RATE, RATE_ARGS)),
-        FakeLLM.answer("Fertig."),
+        FakeLLM.answer("Fertig [Kilometerregelung § Mehrkilometer]."),
     )
     result = run(llm)
     assert [t.name for t in result.tool_calls] == [SEARCH, RATE]
@@ -232,11 +237,11 @@ def test_invalid_args_go_back_as_an_error_and_the_model_can_fix_them() -> None:
 def test_at_most_five_llm_calls_and_the_last_one_may_not_use_tools() -> None:
     llm = FakeLLM(
         *[FakeLLM.calls_tools((SEARCH, {"query": f"q{i}"})) for i in range(4)],
-        FakeLLM.answer("Antwort mit dem, was ich habe."),
+        FakeLLM.answer("Antwort mit dem, was ich habe [Kilometerregelung § Mehrkilometer]."),
     )
     result = run(llm)
     assert [c.allow_tools for c in llm.calls] == [True, True, True, True, False]
-    assert result.answer == "Antwort mit dem, was ich habe."
+    assert result.answer == "Antwort mit dem, was ich habe [Kilometerregelung § Mehrkilometer]."
     assert result.usage.llm_calls == 5
 
 
@@ -312,7 +317,7 @@ def test_provider_errors_propagate() -> None:
 def test_usage_cost_and_latency_add_up() -> None:
     llm = FakeLLM(
         FakeLLM.calls_tools((SEARCH, {"query": "a"}), usage=Usage(1_000, 100, 500, 200)),
-        FakeLLM.answer("ok", usage=Usage(2_000, 300)),
+        FakeLLM.answer("ok [Kilometerregelung § Mehrkilometer]", usage=Usage(2_000, 300)),
     )
     result = run(llm)
     u = result.usage

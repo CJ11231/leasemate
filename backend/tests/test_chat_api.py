@@ -36,7 +36,7 @@ def use_no_tools() -> None:
     def no_search(args: SearchArgs) -> list[SearchHit]:
         raise AssertionError("not expected")
 
-    app.dependency_overrides[get_tool_context] = lambda: ToolContext(no_search, D("8.1"))
+    app.dependency_overrides[get_tool_context] = lambda: ToolContext(no_search, D("8.1"), 0.77)
 
 
 # --- full loop against Postgres ---
@@ -49,7 +49,8 @@ def test_chat_runs_the_full_agent_loop(conn: psycopg.Connection) -> None:
     def real_search(args: SearchArgs) -> list[SearchHit]:
         return search_documents(args, embedder, conn)
 
-    app.dependency_overrides[get_tool_context] = lambda: ToolContext(real_search, D("8.1"))
+    # FakeEmbedder scores say nothing about relevance, so the threshold is off in this test.
+    app.dependency_overrides[get_tool_context] = lambda: ToolContext(real_search, D("8.1"), 0.0)
     llm = FakeLLM(
         FakeLLM.calls_tools((SEARCH, {"query": "Mehrkilometer CHF pro km"})),
         FakeLLM.calls_tools(
@@ -110,10 +111,22 @@ def test_chat_runs_the_full_agent_loop(conn: psycopg.Connection) -> None:
 
 
 @pytest.mark.parametrize("message", ["", "   ", "x" * (MAX_MESSAGE_CHARS + 1)])
-def test_empty_or_too_long_messages_are_rejected(message: str) -> None:
+def test_empty_or_huge_messages_are_rejected(message: str) -> None:
     use_llm(FakeLLM())
     use_no_tools()
     assert client.post("/chat", json={"message": message}).status_code == 422
+
+
+def test_a_too_long_message_is_a_guardrail_answer_not_an_error() -> None:
+    llm = FakeLLM()  # no script: any LLM call would fail the test
+    use_llm(llm)
+    use_no_tools()
+    response = client.post("/chat", json={"message": "x" * 2001})
+    assert response.status_code == 200
+    body = response.json()
+    assert [e["type"] for e in body["guardrail_events"]] == ["input_too_long"]
+    assert body["usage"]["llm_calls"] == 0
+    assert llm.calls == []
 
 
 # --- failures are polite, never a stack trace ---

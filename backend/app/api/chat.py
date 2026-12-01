@@ -22,7 +22,9 @@ from app.tools.search import SearchArgs, search_documents
 log = logging.getLogger("leasemate")
 router = APIRouter()
 
-MAX_MESSAGE_CHARS = 2000
+# A hard backstop against huge request bodies. The real limit (settings.max_input_chars) is a
+# guardrail inside the agent, so it is logged as an event and answered politely.
+MAX_MESSAGE_CHARS = 8000
 
 
 class ChatRequest(BaseModel):
@@ -64,7 +66,9 @@ def get_tool_context() -> Iterator[ToolContext]:
         def search(args: SearchArgs) -> list[SearchHit]:
             return search_documents(args, embedder, conn)
 
-        yield ToolContext(search=search, vat_pct=settings.vat_pct)
+        yield ToolContext(
+            search=search, vat_pct=settings.vat_pct, min_score=settings.retrieval_min_score
+        )
 
 
 @router.post("/chat")

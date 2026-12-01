@@ -36,7 +36,7 @@ def ctx(hits: list[SearchHit] | None = None) -> tuple[ToolContext, list[SearchAr
         queries.append(args)
         return hits or []
 
-    return ToolContext(search=search, vat_pct=D("8.1")), queries
+    return ToolContext(search=search, vat_pct=D("8.1"), min_score=0.77), queries
 
 
 def call(name: str, args: dict[str, Any]) -> ToolCall:
