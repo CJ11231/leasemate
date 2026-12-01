@@ -68,3 +68,42 @@ languages and encodings get through, and the system prompt (rule 8) is the next 
 redaction has no checksums and misses names, addresses and foreign formats. Scope checks are
 phrase lists, so borderline questions are left to the model. Number grounding checks that a
 figure *appears* in a source, not where it came from, and ignores numbers without CHF/%.
+
+## Cost and stability (M5)
+
+Every `/chat` request goes through these checks, cheapest first (`backend/app/api/chat.py`):
+
+| Step | Mechanism | Config (defaults) | On trigger |
+|---|---|---|---|
+| 1 | Per-client sliding-window rate limit | `RATE_LIMIT_REQUESTS=10` per `RATE_LIMIT_WINDOW_S=60` | `429`, `Retry-After`, `{"code": "rate_limited"}` |
+| 2 | Answer cache on the redacted, normalized question (+ prompt version + model) | `CACHE_TTL_S=3600`, `CACHE_MAX_ENTRIES=500` | stored answer, `cached: true`, cost 0 |
+| 3 | Daily budget (sum of `cost_chf` since midnight Europe/Zurich) | `DAILY_BUDGET_CHF=0.50`, `BUDGET_TIMEZONE` | `503`, "Demo budget used up for today.", `{"code": "budget_exhausted"}` |
+| 4 | Agent loop; one row in `requests`; clean answers go into the cache | | |
+
+**Request log.** The `requests` table (created by the app on first use) holds one row per served
+request: redacted question, answer, language, stop reason, cache hit, model, prompt version,
+tokens, `cost_usd` (as billed: tokens x configured prices), `cost_chf` (x `USD_CHF_RATE`, stored
+with the rate used), latency split (total / llm / retrieval / tools), guardrail events, tool calls
+(without results) and citations. It never stores the raw message or the client's IP. Rate-limited
+and over-budget requests are not stored (only a log line), so a flood cannot fill the table.
+
+**Cache rules.** Only answers with `stop_reason = "answered"` and no guardrail events other than
+`pii_redacted` / `citation_exempt_clarification` are cached. Fallbacks, refusals, "not covered"
+handoffs and answers that needed a regeneration are always recomputed. The key uses the redacted
+text, and the model only ever sees redacted text, so a cached answer cannot leak personal data.
+Cache hits are free, so they are served even when the budget is used up.
+
+**Rate limiting behind proxies.** The client is identified by IP (IPv6 by its /64). Behind
+`TRUSTED_PROXY_HOPS=N` reverse proxies, the client is the entry N places from the right of
+`X-Forwarded-For + [TCP peer]`. Each proxy appends what it saw, so whatever the client writes into
+the header itself stays on the left and is never read. Spoofing the header cannot escape the limit.
+uvicorn runs with `--no-proxy-headers` so this is the only place the header is parsed.
+docker-compose sets `N=1` (the frontend's nginx). N must match the deployment exactly, and the API
+must be reachable only through those proxies (calling `:8000` directly skips nginx: fine in local
+dev, not in production).
+
+**Known limits.** The rate limiter and the cache live in process memory: correct for one instance,
+lost on restart; several instances would need Redis or a Postgres table. The budget is checked
+before a request, so it can be overshot by at most one request per concurrent worker (cents at
+Haiku prices). If the provider fails mid-request, tokens of the calls that already succeeded are
+not recorded. The exchange rate is configured, not live.

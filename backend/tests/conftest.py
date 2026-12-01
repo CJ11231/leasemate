@@ -7,9 +7,10 @@ import psycopg
 import pytest
 from psycopg.conninfo import make_conninfo
 
-from app.api.chat import _llm
+from app.api.chat import _llm, get_answer_cache, get_rate_limiter
 from app.config import Settings, get_settings
 from app.llm.anthropic_client import AnthropicLLM
+from app.ops.requests_log import ensure_schema as ensure_requests_schema
 from app.rag.store import ensure_schema
 
 DOCS_DIR = Path(__file__).resolve().parents[2] / "data" / "docs"
@@ -39,6 +40,9 @@ def no_real_llm(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch)
     Adapter tests build `AnthropicLLM` directly around a client with a mock HTTP transport.
     """
     _llm.cache_clear()
+    # Fresh rate limiter and answer cache for every test (both are per-process singletons).
+    get_rate_limiter.cache_clear()
+    get_answer_cache.cache_clear()
     if request.node.get_closest_marker("allow_llm_factory"):
         return
 
@@ -69,5 +73,6 @@ def test_db_url() -> str:
 def conn(test_db_url: str) -> Iterator[psycopg.Connection]:
     with psycopg.connect(test_db_url, autocommit=True) as connection:
         ensure_schema(connection, DIM)
-        connection.execute("TRUNCATE chunks RESTART IDENTITY")
+        ensure_requests_schema(connection)
+        connection.execute("TRUNCATE chunks, requests RESTART IDENTITY")
         yield connection

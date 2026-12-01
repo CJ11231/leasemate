@@ -44,7 +44,8 @@ class UsageOut(BaseModel):
     cache_read_tokens: int
     cache_write_tokens: int
     llm_calls: int
-    cost_usd: Decimal
+    cost_usd: Decimal  # as billed by the provider (tokens x configured prices)
+    cost_chf: Decimal  # cost_usd x the configured USD_CHF_RATE
 
 
 class Latency(BaseModel):
@@ -65,3 +66,5 @@ class AgentResult(BaseModel):
     prompt_version: str
     language: Literal["de", "en"] | None  # detected from the question; None if unclear
     stop_reason: str  # "answered" or the event type that ended the loop early
+    # True when served from the answer cache (M5): then usage is zero and latency is the lookup.
+    cached: bool = False

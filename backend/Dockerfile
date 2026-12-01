@@ -36,4 +36,7 @@ COPY prompts ./prompts
 
 USER appuser
 EXPOSE 8000
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+# --no-proxy-headers: X-Forwarded-For is read in exactly one place, app/ops/client_ip.py, with
+# the hop count from TRUSTED_PROXY_HOPS. uvicorn's own handling would rewrite the client address
+# first, by a different trust rule.
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--no-proxy-headers"]

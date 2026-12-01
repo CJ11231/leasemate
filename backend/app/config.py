@@ -59,6 +59,23 @@ class Settings(BaseSettings):
     # (README "Guardrails"): valid DE/EN queries scored >= 0.80, clearly unrelated ones 0.70-0.77.
     retrieval_min_score: float = 0.77
 
+    # Cost and stability (M5).
+    # Anthropic bills in USD; CHF is derived with this fixed, configured rate (not a live one).
+    # Every request row stores the rate it used, so changing it later does not rewrite history.
+    usd_chf_rate: Decimal = Decimal("0.80")
+    # Spending cap per calendar day (in budget_timezone). Above it /chat answers 503.
+    daily_budget_chf: Decimal = Decimal("0.50")
+    budget_timezone: str = "Europe/Zurich"
+    # Per-client sliding window: at most N /chat requests per window.
+    rate_limit_requests: int = 10
+    rate_limit_window_s: float = 60.0
+    # Number of reverse proxies in front of the API that append to X-Forwarded-For. 0 = ignore
+    # the header and use the TCP peer. Must match the deployment exactly (README "Rate limiting").
+    trusted_proxy_hops: int = 0
+    # Answer cache for identical (normalized, redacted) questions.
+    cache_ttl_s: float = 3600.0
+    cache_max_entries: int = 500
+
 
 @lru_cache
 def get_settings() -> Settings:

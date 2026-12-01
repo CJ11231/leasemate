@@ -27,6 +27,11 @@ def cost_usd(usage: Usage, prices: Prices) -> Decimal:
     ) / _MILLION
 
 
+def to_chf(usd: Decimal, usd_chf_rate: Decimal) -> Decimal:
+    """USD (as billed) to CHF with the configured rate. Exact Decimal, rounded only when stored."""
+    return usd * usd_chf_rate
+
+
 def prices_from(settings: Settings) -> Prices:
     return Prices(
         input=settings.llm_price_input_usd_per_mtok,

@@ -23,6 +23,10 @@ services:
     environment:
       DATABASE_URL: postgresql://leasemate:leasemate@db:5432/leasemate
       DOCS_DIR: /srv/data/docs
+      # The frontend's nginx is one proxy hop in front of the API. (Calling :8000 directly skips
+      # it; that is fine for local dev, but in production the API must only be reachable via the
+      # proxies counted here.)
+      TRUSTED_PROXY_HOPS: "1"
     volumes:
       - ./data:/srv/data:ro
     ports:

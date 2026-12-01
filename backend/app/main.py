@@ -6,6 +6,7 @@ from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api import chat, health
+from app.api.errors import ApiError, api_error_handler
 from app.config import get_settings
 from app.logging_setup import request_id_var, setup_logging
 
@@ -14,6 +15,7 @@ setup_logging(settings.log_level)
 log = logging.getLogger("leasemate")
 
 app = FastAPI(title="LeaseMate API")
+app.add_exception_handler(ApiError, api_error_handler)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[o.strip() for o in settings.cors_origins.split(",")],

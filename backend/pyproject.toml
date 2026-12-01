@@ -28,7 +28,7 @@ dev = [
 ]
 
 [tool.setuptools]
-packages = ["app", "app.agent", "app.api", "app.llm", "app.rag", "app.tools"]
+packages = ["app", "app.agent", "app.api", "app.guardrails", "app.llm", "app.ops", "app.rag", "app.tools"]
 
 [tool.ruff]
 line-length = 100

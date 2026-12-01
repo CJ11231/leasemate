@@ -17,6 +17,7 @@ import logging
 import re
 import time
 from collections.abc import Callable
+from decimal import Decimal
 
 from app.agent.language import Language, answer_language_instruction, detect_language
 from app.agent.prompt import load_system_prompt
@@ -51,7 +52,7 @@ from app.llm.base import (
     Usage,
     UserMessage,
 )
-from app.llm.pricing import cost_usd, prices_from
+from app.llm.pricing import cost_usd, prices_from, to_chf
 from app.rag.store import SearchHit
 
 log = logging.getLogger("leasemate")
@@ -241,7 +242,8 @@ def run_agent(
                 cache_read_tokens=0,
                 cache_write_tokens=0,
                 llm_calls=0,
-                cost_usd=cost_usd(Usage(), prices_from(settings)),
+                cost_usd=Decimal(0),
+                cost_chf=Decimal(0),
             ),
             latency_ms=Latency(total=_ms(clock() - start), llm=0, retrieval=0, tools=0),
             model="none",
@@ -454,6 +456,7 @@ def run_agent(
             cache_write_tokens=usage.cache_write_tokens,
             llm_calls=llm_calls,
             cost_usd=cost,
+            cost_chf=to_chf(cost, settings.usd_chf_rate),
         ),
         latency_ms=Latency(
             total=_ms(total_s), llm=_ms(llm_s), retrieval=_ms(retrieval_s), tools=_ms(tools_s)
