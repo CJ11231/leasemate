@@ -34,6 +34,9 @@ class AgentRun:
     path: Path
     meta: dict[str, Any]
     runs: list[CaseRun]
+    # True when this run repeats the previous run's configuration (set with --reruns): its delta
+    # column then shows noise, not an improvement or regression.
+    rerun: bool = False
 
     @property
     def label(self) -> str:
@@ -177,12 +180,16 @@ def _table(header: list[str], rows: list[list[str]]) -> list[str]:
     return out
 
 
-def _delta(before: Rate, after: Rate, lower_is_better: bool) -> str:
+def _delta(before: Rate, after: Rate, lower_is_better: bool, neutral: bool = False) -> str:
+    """The change in percentage points. `neutral`: both runs have the same configuration, so the
+    difference is run-to-run variation and gets no ✅/⚠️ verdict."""
     if before.value is None or after.value is None:
         return "–"
     points = 100 * (after.value - before.value)
     if abs(points) < 0.05:
         return "±0"
+    if neutral:
+        return f"{points:+.1f} pp"
     better = points < 0 if lower_is_better else points > 0
     return f"{points:+.1f} pp {'✅' if better else '⚠️'}"
 
@@ -219,12 +226,16 @@ def render_metrics(agent: list[AgentRun]) -> list[str]:
     metrics = [rate_metrics(r) for r in agent]
     header = ["Metric", *(r.label for r in agent)]
     if len(agent) > 1:
-        header += [f"Δ {agent[i - 1].label} → {agent[i].label}" for i in range(1, len(agent))]
+        header += [
+            f"Δ {agent[i - 1].label} → {agent[i].label}"
+            + (" (same config, noise)" if agent[i].rerun else "")
+            for i in range(1, len(agent))
+        ]
     rows = []
     for name in metrics[0]:
         row = [name, *(str(m[name]) for m in metrics)]
         row += [
-            _delta(metrics[i - 1][name], metrics[i][name], name in LOWER_IS_BETTER)
+            _delta(metrics[i - 1][name], metrics[i][name], name in LOWER_IS_BETTER, agent[i].rerun)
             for i in range(1, len(agent))
         ]
         rows.append(row)
@@ -367,6 +378,12 @@ def main() -> None:
     parser.add_argument(
         "--labels", help="comma-separated config names for the agent runs, in order (overrides)"
     )
+    parser.add_argument(
+        "--reruns",
+        default="",
+        help="comma-separated 1-based positions of agent runs that repeat the previous run's "
+        "configuration; their deltas are shown without a better/worse verdict",
+    )
     args = parser.parse_args()
 
     evals_dir = default_evals_dir()
@@ -381,6 +398,11 @@ def main() -> None:
             parser.error(f"--labels has {len(names)} names for {len(agent)} agent runs")
         for run, name in zip(agent, names, strict=True):
             run.meta["label"] = name.strip()
+    for position in filter(None, (p.strip() for p in args.reruns.split(","))):
+        index = int(position) - 1
+        if not 1 <= index < len(agent):
+            parser.error(f"--reruns {position}: needs a previous agent run to compare with")
+        agent[index].rerun = True
     notes = args.notes.read_text(encoding="utf-8") if args.notes else ""
     out = args.out or evals_dir / "report.md"
     out.write_text(render(agent, retrieval, cases, notes), encoding="utf-8")

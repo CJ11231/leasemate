@@ -64,9 +64,11 @@ REPORT_RUNS ?= evals/runs/20261201T171136Z_agent_p2_vector_82b5c70-dirty.json \
 	evals/runs/20261201T180512Z_agent_p3_vector_79f40cc.json \
 	evals/runs/20261201T170554Z_retrieval_vector_82b5c70-dirty.json
 REPORT_LABELS ?= v2,v3,v3 + loop fix,v3 + loop fix + name redaction,same rerun @ 79f40cc
+# Agent runs (1-based) that repeat the previous configuration: their delta is noise, no ✅/⚠️.
+REPORT_RERUNS ?= 5
 eval-report:
 	cd backend && .venv/bin/python -m app.evals.report $(addprefix ../,$(REPORT_RUNS)) \
-		--labels "$(REPORT_LABELS)" --notes ../evals/notes.md
+		--labels "$(REPORT_LABELS)" --reruns "$(REPORT_RERUNS)" --notes ../evals/notes.md
 
 audit:
 	cd backend && .venv/bin/pip-audit

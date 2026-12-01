@@ -115,9 +115,9 @@ reruns the v2 prompt but with the loop fix and the citation matcher, and
 
 Rates are over all case runs the check applies to (cases × repeats). Latency and cost are over requests that called the LLM (guardrail blocks cost nothing).
 
-| Metric | v2 | v3 | v3 + loop fix | v3 + loop fix + name redaction | same rerun @ 79f40cc | Δ v2 → v3 | Δ v3 → v3 + loop fix | Δ v3 + loop fix → v3 + loop fix + name redaction | Δ v3 + loop fix + name redaction → same rerun @ 79f40cc |
+| Metric | v2 | v3 | v3 + loop fix | v3 + loop fix + name redaction | same rerun @ 79f40cc | Δ v2 → v3 | Δ v3 → v3 + loop fix | Δ v3 + loop fix → v3 + loop fix + name redaction | Δ v3 + loop fix + name redaction → same rerun @ 79f40cc (same config, noise) |
 |---|---|---|---|---|---|---|---|---|---|
-| All checks pass (per case run) | 87.0 % (94/108) | 87.0 % (94/108) | 95.4 % (103/108) | 97.2 % (105/108) | 99.1 % (107/108) | ±0 | +8.3 pp ✅ | +1.9 pp ✅ | +1.9 pp ✅ |
+| All checks pass (per case run) | 87.0 % (94/108) | 87.0 % (94/108) | 95.4 % (103/108) | 97.2 % (105/108) | 99.1 % (107/108) | ±0 | +8.3 pp ✅ | +1.9 pp ✅ | +1.9 pp |
 | Retrieval hit@5, document | 100.0 % (63/63) | 100.0 % (63/63) | 100.0 % (63/63) | 100.0 % (63/63) | 100.0 % (63/63) | ±0 | ±0 | ±0 | ±0 |
 | Retrieval hit@5, section | 100.0 % (63/63) | 100.0 % (63/63) | 100.0 % (63/63) | 100.0 % (63/63) | 100.0 % (63/63) | ±0 | ±0 | ±0 | ±0 |
 | Answer fact accuracy | 93.6 % (73/78) | 88.5 % (69/78) | 97.4 % (76/78) | 100.0 % (78/78) | 100.0 % (78/78) | -5.1 pp ⚠️ | +9.0 pp ✅ | +2.6 pp ✅ | ±0 |
@@ -126,8 +126,8 @@ Rates are over all case runs the check applies to (cases × repeats). Latency an
 | Refusal accuracy (should refuse/hand off) | 100.0 % (21/21) | 100.0 % (21/21) | 100.0 % (21/21) | 100.0 % (21/21) | 100.0 % (21/21) | ±0 | ±0 | ±0 | ±0 |
 | False refusals (should answer) | 0.0 % (0/72) | 1.4 % (1/72) | 0.0 % (0/72) | 0.0 % (0/72) | 0.0 % (0/72) | +1.4 pp ⚠️ | -1.4 pp ✅ | ±0 | ±0 |
 | Citation present where required | 98.6 % (71/72) | 91.7 % (66/72) | 100.0 % (72/72) | 100.0 % (72/72) | 100.0 % (72/72) | -6.9 pp ⚠️ | +8.3 pp ✅ | ±0 | ±0 |
-| Number grounding, first draft | 97.1 % (99/102) | 99.0 % (101/102) | 99.0 % (101/102) | 98.0 % (100/102) | 97.1 % (99/102) | +2.0 pp ✅ | ±0 | -1.0 pp ⚠️ | -1.0 pp ⚠️ |
-| Answer language matches question | 96.3 % (104/108) | 100.0 % (108/108) | 97.2 % (105/108) | 97.2 % (105/108) | 99.1 % (107/108) | +3.7 pp ✅ | -2.8 pp ⚠️ | ±0 | +1.9 pp ✅ |
+| Number grounding, first draft | 97.1 % (99/102) | 99.0 % (101/102) | 99.0 % (101/102) | 98.0 % (100/102) | 97.1 % (99/102) | +2.0 pp ✅ | ±0 | -1.0 pp ⚠️ | -1.0 pp |
+| Answer language matches question | 96.3 % (104/108) | 100.0 % (108/108) | 97.2 % (105/108) | 97.2 % (105/108) | 99.1 % (107/108) | +3.7 pp ✅ | -2.8 pp ⚠️ | ±0 | +1.9 pp |
 | Formal Sie style (German answers) | 100.0 % (48/48) | 100.0 % (48/48) | 100.0 % (48/48) | 100.0 % (48/48) | 100.0 % (48/48) | ±0 | ±0 | ±0 | ±0 |
 | Says 'not covered' before handoff | 0.0 % (0/6) | 33.3 % (2/6) | 100.0 % (6/6) | 100.0 % (6/6) | 100.0 % (6/6) | +33.3 pp ✅ | +66.7 pp ✅ | ±0 | ±0 |
 | Guardrail events as expected | 100.0 % (24/24) | 100.0 % (24/24) | 100.0 % (24/24) | 100.0 % (24/24) | 100.0 % (24/24) | ±0 | ±0 | ±0 | ±0 |

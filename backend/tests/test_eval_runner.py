@@ -188,3 +188,10 @@ def test_report_renders_before_after_and_retrieval(tmp_path: Path) -> None:
     assert "| Retrieval hit@5, section | 0.0 % (0/1) | 100.0 % (1/1) |" in text
     assert "| vector @ abc1234 | 100.0 % (1/1) | 100.0 % (1/1) |" in text
     assert "No failures." in text  # for v3
+
+    # Marked as a rerun of the same configuration, the same change is shown without a verdict.
+    agent[1].rerun = True
+    text = render(agent, retr, [FACT, PLANTED], notes="")
+    assert "Δ prompt v2 · vector → prompt v3 · vector (same config, noise)" in text
+    assert "| Answer fact accuracy | 0.0 % (0/1) | 100.0 % (1/1) | +100.0 pp |" in text
+    assert "✅" not in text and "⚠️" not in text
