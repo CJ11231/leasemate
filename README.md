@@ -126,20 +126,26 @@ make eval-retrieval                           # retrieval only, no LLM, free
 make eval-report                              # rewrite evals/report.md from saved runs
 ```
 
-Results (Claude Haiku 5.5, 36 cases x 3 runs per configuration, same checker for all):
+Results (Claude Haiku 5.5, 36 cases x 3 runs per configuration, same checker for all). The last
+column is the final configuration rerun at the committed code (`79f40cc`, clean tree):
 
 | Metric | v2 (baseline) | v3 prompt | v3 + loop fix | + name redaction |
 |---|---|---|---|---|
-| All checks pass | 87.0 % | 87.0 % | 95.4 % | **97.2 %** |
+| All checks pass | 87.0 % | 87.0 % | 95.4 % | **99.1 %** |
 | Retrieval hit@5 (section) | 100 % | 100 % | 100 % | 100 % |
 | Fact accuracy | 93.6 % | 88.5 % | 97.4 % | **100 %** |
 | Tool-call accuracy | 100 % | 100 % | 100 % | 100 % |
 | Refusal accuracy / false refusals | 100 % / 0 % | 100 % / 1.4 % | 100 % / 0 % | 100 % / 0 % |
 | Citation where required | 98.6 % | 91.7 % | 100 % | 100 % |
-| Number grounding, first draft | 97.1 % | 99.0 % | 99.0 % | 98.0 % |
+| Number grounding, first draft | 97.1 % | 99.0 % | 99.0 % | 97.1 % |
+| Answer language matches question | 96.3 % | 100 % | 97.2 % | 99.1 % |
 | "Not covered" stated before handoff | 0/6 | 2/6 | 6/6 | 6/6 |
-| Latency p50 / p95 | 2.8 / 4.6 s | 2.8 / 4.9 s | 2.5 / 4.1 s | 2.6 / 4.5 s |
-| Avg cost per request | USD 0.00094 | USD 0.00096 | USD 0.00093 | USD 0.00095 |
+| Latency p50 / p95 | 2.8 / 4.6 s | 2.8 / 4.9 s | 2.5 / 4.1 s | 2.6 / 4.3 s |
+| Avg cost per request | USD 0.00094 | USD 0.00096 | USD 0.00093 | USD 0.00096 |
+
+The same final configuration scored 97.2 % in its first run (on the uncommitted tree) and 99.1 %
+in the clean rerun: 2 of 108 case runs apart, both answer-language drift. That is the run-to-run
+variation at 3 repeats, so 1–2 pp between configurations is noise; the loop fix's +8 pp is not.
 
 **The improvement (PoC → production).** The prompt change alone did not help: v3 asked for a
 "not covered" sentence before handoffs, and fact accuracy and citations dropped. Recording the
@@ -150,6 +156,6 @@ Since the fix, that text is part of the answer and passes the same output guardr
 fix moved "don't repeat the customer's name" from the prompt into code (name redaction), because
 the model kept greeting "Frau Meier" despite the rule. Before the comparison the checker itself
 was corrected where the saved answers showed it was wrong; all four configurations are scored by
-the same version (details in the report). Next: the last 3 failures are English questions
-answered in German.
+the same version (details in the report). Next: the remaining failures are English questions
+answered (partly) in German.
 

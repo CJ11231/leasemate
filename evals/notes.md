@@ -9,9 +9,14 @@ rate limit, no rows in `requests`. Four configurations, each changing one thing:
 | 1 | **v2**: prompt v2 (baseline) | 87.0 % | USD 0.096 |
 | 2 | **v3**: prompt v3 (not-covered sentence before a handoff, no names, always "Sie") + citation matcher fix | 87.0 % | USD 0.098 |
 | 3 | **v3 + loop fix**: text the model writes next to `handoff_to_advisor` becomes part of the answer | 95.4 % | USD 0.095 |
-| 4 | **v3 + loop fix + name redaction**: `pii.py` redacts self-introduced names | **97.2 %** | USD 0.097 |
+| 4 | **v3 + loop fix + name redaction**: `pii.py` redacts self-introduced names | 97.2 % | USD 0.097 |
+| 4′ | Step 4 rerun at the committed M6 code (`79f40cc`, clean tree): the figures quoted in the README | **99.1 %** | USD 0.098 |
 
-All M6 API spend, including the smoke and diagnostic runs: about USD 0.41 (CHF 0.33).
+Steps 4 and 4′ are the same configuration; they differ by 2 of 108 case runs (both answer-language
+drift). That is the run-to-run variation to expect with 3 repeats, so differences of 1–2 pp
+between configurations are noise; the 8 pp from the loop fix are not.
+
+All M6 API spend, including the smoke, diagnostic and clean runs: about USD 0.50 (CHF 0.40).
 
 **The measured improvement is the loop fix, not the prompt.** Prompt v3 alone did not help:
 "not covered" before a handoff went from 0/6 to 2/6, but fact accuracy fell by 5 pp and
@@ -28,7 +33,8 @@ showed it.
 
 Name redaction was the second code fix. With v3 the model still greeted "Guten Tag, Frau Meier"
 in 4 of 6 runs (steps 2–3), sometimes followed by "(Ich verwende Ihren Namen nicht weiter, wie
-gewünscht.)". With the name redacted before the LLM call it cannot repeat it: 3/3.
+gewünscht.)". With the name redacted before the LLM call it cannot repeat it: 3/3 in steps 4
+and 4′.
 
 ## How to read the comparison (checker corrections)
 
@@ -72,9 +78,9 @@ the agent, was wrong:
 
 ## Next improvement: answer language
 
-The remaining failures in step 4 are all language drift: English questions answered (partly) in
-German, although the code detected English and told the model so. Two of the three start with
-the German example sentence from prompt rule 2 ("Dazu enthalten unsere Unterlagen keine
+The remaining failures in steps 4 and 4′ are all language drift: English questions answered
+(partly) in German, although the code detected English and told the model so. Three of the four
+start with the German example sentence from prompt rule 2 ("Dazu enthalten unsere Unterlagen keine
 Angaben"), which suggests the German example pulls answers into German. First step: move the
 per-language example sentences into the code's per-request language instruction
 (`backend/app/agent/language.py`), so an English request only ever sees English examples; then
@@ -83,8 +89,9 @@ and regenerates once.
 
 ## Reproducing the runs
 
-All agent runs were made from the uncommitted M6 working tree on top of `82b5c70` (hence
-`82b5c70-dirty` in the run files), in this order: v2 → prompt v3 + citation matcher → loop fix →
-name redaction. At the M6 commit all fixes are in the code: `--prompt prompts/history/system.v2.md`
+Steps 1–4 were run from the uncommitted M6 working tree on top of `82b5c70` (hence
+`82b5c70-dirty` in their run files), in this order: v2 → prompt v3 + citation matcher → loop fix →
+name redaction. Step 4′ was run from the clean commit `79f40cc` and is reproducible with
+`make eval args="--repeats 3"` there. At that commit all fixes are in the code: `--prompt prompts/history/system.v2.md`
 reruns the v2 prompt but with the loop fix and the citation matcher, and
 `EVAL_ENV="-e REDACT_NAMES=false"` switches name redaction off.
