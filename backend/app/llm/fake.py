@@ -70,14 +70,15 @@ class FakeLLM:
 
     @staticmethod
     def calls_tools(
-        *calls: tuple[str, dict[str, Any]], usage: Usage = DEFAULT_USAGE
+        *calls: tuple[str, dict[str, Any]], usage: Usage = DEFAULT_USAGE, text: str = ""
     ) -> LLMResponse:
+        """A tool-calling turn. `text` is what a real model often writes before the calls."""
         tool_calls = [ToolCall(id=f"call_{next(_ids)}", name=n, arguments=a) for n, a in calls]
         return LLMResponse(
-            text="",
+            text=text,
             tool_calls=tool_calls,
             stop_reason="tool_use",
             usage=usage,
             model="fake",
-            message=AssistantMessage(text="", tool_calls=tool_calls),
+            message=AssistantMessage(text=text, tool_calls=tool_calls),
         )

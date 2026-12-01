@@ -8,7 +8,9 @@ Guardrails (SPEC §6) wrap the loop:
 - retrieval, inside search_documents (see tools.py): injected chunks withheld, and a search
   with nothing above the relevance threshold ends the request with "not covered";
 - output, on every final answer: number grounding, required citations, advice scope. A failed
-  answer is regenerated once with feedback; a second failure gives the fallback answer.
+  answer is regenerated once with feedback; a second failure gives the fallback answer. Text the
+  model wrote together with a handoff_to_advisor call is part of the final answer and is
+  checked with it (M6 eval finding: that is where the model puts its explanation).
 Every trigger becomes a GuardrailEvent and a log line.
 """
 
@@ -136,8 +138,21 @@ def _extract_citations(
 
     A marker that matches nothing we retrieved is reported, not trusted: the model may have
     invented or misremembered the source.
+
+    One tolerated slip: the title of one language version with the section of the other, when
+    both versions of the document were retrieved, e.g. "[Allgemeine Leasingbedingungen § Term
+    and Interest Rate]" (seen in the M6 smoke run). Title and section still come from the same
+    document (same doc_id), so the source is unambiguous; the citation points to the section.
     """
-    by_key = {(h.title.casefold(), h.section.casefold()): h for h in hits}
+    titles: dict[str, set[str]] = {}
+    for h in hits:
+        titles.setdefault(h.doc_id, set()).add(h.title.casefold())
+    by_key: dict[tuple[str, str], SearchHit] = {}
+    for h in hits:  # exact (title, section) pairs first, so they always win
+        by_key.setdefault((h.title.casefold(), h.section.casefold()), h)
+    for h in hits:
+        for title in titles[h.doc_id]:
+            by_key.setdefault((title, h.section.casefold()), h)
     citations: dict[tuple[str, str, str], Citation] = {}
     events: list[GuardrailEvent] = []
     for title, section in _CITATION.findall(answer):
@@ -188,9 +203,31 @@ def _check_answer(
     return problems, exemption
 
 
-def _feedback(problems: list[GuardrailEvent]) -> str:
+_SENTENCE_END = re.compile(r"(?<=[.!?])\s")
+
+
+def _join_handoff_text(handoff_text: list[str], final: str) -> str:
+    """The answer the customer gets: text written with the handoff call, then the final text.
+
+    A part whose first sentence the final text already contains is left out, so a model that
+    repeats itself after the tool result does not produce the same paragraph twice.
+    """
+    parts = [
+        t
+        for t in handoff_text
+        if _SENTENCE_END.split(t, maxsplit=1)[0].casefold() not in final.casefold()
+    ]
+    return "\n\n".join(p for p in [*parts, final] if p).strip()
+
+
+def _feedback(problems: list[GuardrailEvent], had_handoff_text: bool = False) -> str:
     """The message that asks the model to rewrite a blocked answer (sent at most once)."""
     lines = ["[Automatic answer check, not from the customer] Your answer was not sent because:"]
+    if had_handoff_text:
+        lines[0] = (
+            "[Automatic answer check, not from the customer] Your answer, including the text you "
+            "wrote together with the handoff_to_advisor call, was not sent because:"
+        )
     figures = [p.detail for p in problems if p.type == "ungrounded_number"]
     if figures:
         lines.append(
@@ -209,7 +246,7 @@ def _feedback(problems: list[GuardrailEvent]) -> str:
             "the customer to an advisor with handoff_to_advisor."
         )
     lines.append(
-        "Write the corrected answer for the customer now, in the same language. "
+        "Write the complete corrected answer for the customer now, in the same language. "
         "Do not mention this check."
     )
     return "\n".join(lines)
@@ -222,9 +259,14 @@ def run_agent(
     settings: Settings,
     *,
     clock: Callable[[], float] = time.monotonic,
+    prompt: tuple[str, str] | None = None,
 ) -> AgentResult:
-    """Answer one question. Raises LLMError if the provider fails; everything else is handled."""
-    base_prompt, prompt_version = load_system_prompt()
+    """Answer one question. Raises LLMError if the provider fails; everything else is handled.
+
+    `prompt` is (text, version) from load_system_prompt(path); the default is the current
+    prompts/system.md. The evals pass an older version to compare prompts at the same commit.
+    """
+    base_prompt, prompt_version = prompt or load_system_prompt()
     start = clock()
     events: list[GuardrailEvent] = []
 
@@ -269,7 +311,7 @@ def run_agent(
         )
 
     # From here on only the redacted text is used: for the LLM, the tools and any logging.
-    redaction = redact(question)
+    redaction = redact(question, names=settings.redact_names)
     question = redaction.text
     if redaction.counts:
         _emit(events, GuardrailEvent(type="pii_redacted", detail=redaction.summary()))
@@ -295,6 +337,8 @@ def run_agent(
     llm_s = retrieval_s = tools_s = 0.0
     tool_calls: list[ToolCallRecord] = []
     hits: list[SearchHit] = []  # only chunks the model was actually shown
+    interim: list[str] = []  # text written in the same turn as a tool call (diagnostics)
+    handoff_text: list[str] = []  # the part of it that becomes the start of the answer
     model = settings.llm_model
     answer: str | None = None
     stop_reason = "answered"
@@ -331,6 +375,8 @@ def run_agent(
         messages.append(response.message)
 
         if response.stop_reason == "tool_use" and response.tool_calls:
+            if response.text.strip():
+                interim.append(response.text.strip())
             if last:  # it called a tool anyway; we do not run it
                 stop_reason = "iteration_limit"
                 _emit(
@@ -369,6 +415,15 @@ def run_agent(
                         call.id, json.dumps(outcome.result, ensure_ascii=False), outcome.is_error
                     )
                 )
+            # The model often writes its explanation in the same turn as handoff_to_advisor
+            # ("Our documents don't cover this. ...") and only the contact details after the
+            # tool result. That explanation is part of the answer (M6 eval finding).
+            handed_off_now = any(
+                t.name == HANDOFF and not t.is_error
+                for t in tool_calls[len(tool_calls) - len(response.tool_calls) :]
+            )
+            if handed_off_now and response.text.strip():
+                handoff_text.append(response.text.strip())
             # Retrieval guardrail: nothing relevant found and nothing else usable so far (no
             # relevant chunk, no successful rate or handoff call), so the model would have to
             # improvise. Stop here with a fixed "not covered" answer and the advisor contact.
@@ -393,11 +448,11 @@ def run_agent(
                     detail=f"hit max_tokens ({settings.llm_max_output_tokens})",
                 ),
             )
-        elif not response.text.strip():
+        elif not (draft := _join_handoff_text(handoff_text, response.text.strip())):
             stop_reason = "empty_answer"
             _emit(events, GuardrailEvent(type="empty_answer", detail="model returned no text"))
         else:
-            draft = response.text.strip()
+            # The draft includes any handoff-turn text, so all of it passes the same checks.
             problems, exemption = _check_answer(draft, question, hits, tool_calls)
             if not problems:
                 if exemption:
@@ -409,7 +464,10 @@ def run_agent(
             # Regenerate once, inside the same call budget: the iteration cap stays a hard limit.
             if not retried and not last:
                 retried = True
-                messages.append(UserMessage(_feedback(problems)))
+                # The rewrite replaces the whole draft: earlier handoff-turn text that failed the
+                # checks must not come back unchanged in front of the corrected answer.
+                messages.append(UserMessage(_feedback(problems, bool(handoff_text))))
+                handoff_text.clear()
                 continue
             stop_reason = "guardrail_fallback"
             _emit(
@@ -465,4 +523,5 @@ def run_agent(
         prompt_version=prompt_version,
         language=language,
         stop_reason=stop_reason,
+        interim_text=interim,
     )

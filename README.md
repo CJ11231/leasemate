@@ -35,7 +35,7 @@ log line. Details never contain the customer's text or personal data.
 | Stage | Check | On trigger | Event type |
 |---|---|---|---|
 | Input | message longer than `MAX_INPUT_CHARS` (2000) | polite refusal, no LLM call | `input_too_long` |
-| Input | AHV number, CH/LI IBAN, email, Swiss phone | replaced by `[AHV]` etc. before the LLM and logs | `pii_redacted` |
+| Input | AHV number, CH/LI IBAN, email, Swiss phone; self-introduced names ("ich heisse …", "my name is …", M6) | replaced by `[AHV]`, `[NAME]` etc. before the LLM and logs | `pii_redacted` |
 | Input | prompt-injection phrases (DE/EN) | fixed refusal, no LLM call | `prompt_injection` |
 | Input | clear credit-decision / lease-or-buy / affordability requests | handoff answer, no LLM call | `scope_credit_decision`, `scope_financial_advice` |
 | Retrieval | injection phrases inside a retrieved chunk | chunk withheld from the model | `injection_in_document` |
@@ -65,7 +65,8 @@ number grounding.
 
 **Known limits.** The injection check only catches obvious phrases; paraphrases, other
 languages and encodings get through, and the system prompt (rule 8) is the next layer. PII
-redaction has no checksums and misses names, addresses and foreign formats. Scope checks are
+redaction has no checksums, finds names only after an introduction phrase ("I'm Swiss" is also
+redacted; "ich bin Anna" is not) and misses addresses and foreign formats. Scope checks are
 phrase lists, so borderline questions are left to the model. Number grounding checks that a
 figure *appears* in a source, not where it came from, and ignores numbers without CHF/%.
 
@@ -107,3 +108,48 @@ lost on restart; several instances would need Redis or a Postgres table. The bud
 before a request, so it can be overshot by at most one request per concurrent worker (cents at
 Haiku prices). If the provider fails mid-request, tokens of the calls that already succeeded are
 not recorded. The exchange rate is configured, not live.
+
+## Evals (M6)
+
+36 cases in `evals/cases.jsonl`: facts (German and English, including English questions on
+German-only documents), rate calculations (tool arguments and rate within ±0.05 CHF), missing and
+invalid inputs, refusals and "not covered" handoffs, prompt injections (typed by the user and
+hidden in a planted document chunk), name/PII and "Sie" style, and three false-positive guards.
+The runner calls `run_agent` directly (no cache, budget or rate limit, nothing in `requests`),
+saves every raw result with prompt version, model, effort and git commit, and caps its own spend
+(`--max-usd`). `backend/app/evals/report.py` re-scores saved runs into
+[`evals/report.md`](evals/report.md) with rule-based checks, without API calls.
+
+```bash
+make eval args="--repeats 3 --max-usd 0.25"   # real LLM, ~USD 0.10 per 36 x 3 run
+make eval-retrieval                           # retrieval only, no LLM, free
+make eval-report                              # rewrite evals/report.md from saved runs
+```
+
+Results (Claude Haiku 5.5, 36 cases x 3 runs per configuration, same checker for all):
+
+| Metric | v2 (baseline) | v3 prompt | v3 + loop fix | + name redaction |
+|---|---|---|---|---|
+| All checks pass | 87.0 % | 87.0 % | 95.4 % | **97.2 %** |
+| Retrieval hit@5 (section) | 100 % | 100 % | 100 % | 100 % |
+| Fact accuracy | 93.6 % | 88.5 % | 97.4 % | **100 %** |
+| Tool-call accuracy | 100 % | 100 % | 100 % | 100 % |
+| Refusal accuracy / false refusals | 100 % / 0 % | 100 % / 1.4 % | 100 % / 0 % | 100 % / 0 % |
+| Citation where required | 98.6 % | 91.7 % | 100 % | 100 % |
+| Number grounding, first draft | 97.1 % | 99.0 % | 99.0 % | 98.0 % |
+| "Not covered" stated before handoff | 0/6 | 2/6 | 6/6 | 6/6 |
+| Latency p50 / p95 | 2.8 / 4.6 s | 2.8 / 4.9 s | 2.5 / 4.1 s | 2.6 / 4.5 s |
+| Avg cost per request | USD 0.00094 | USD 0.00096 | USD 0.00093 | USD 0.00095 |
+
+**The improvement (PoC → production).** The prompt change alone did not help: v3 asked for a
+"not covered" sentence before handoffs, and fact accuracy and citations dropped. Recording the
+text the model writes next to tool calls showed why: the model put its explanation (and facts
+such as "CHF 300 [Vorzeitige Vertragsauflösung § Sonderfälle]") next to the `handoff_to_advisor`
+call, and the agent loop only kept the text after the tool result, i.e. the contact details.
+Since the fix, that text is part of the answer and passes the same output guardrails. The second
+fix moved "don't repeat the customer's name" from the prompt into code (name redaction), because
+the model kept greeting "Frau Meier" despite the rule. Before the comparison the checker itself
+was corrected where the saved answers showed it was wrong; all four configurations are scored by
+the same version (details in the report). Next: the last 3 failures are English questions
+answered in German.
+

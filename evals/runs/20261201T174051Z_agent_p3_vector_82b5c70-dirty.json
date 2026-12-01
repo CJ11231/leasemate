@@ -1,0 +1,1547 @@
+{
+ "meta": {
+  "mode": "agent",
+  "started_at": "2026-12-01T17:40:51+00:00",
+  "duration_s": 46.7,
+  "git_commit": "82b5c70-dirty",
+  "prompt_version": "3",
+  "prompt_file": "system.md",
+  "model_configured": "claude-haiku-5-5",
+  "models_seen": [
+   "claude-haiku-5-5"
+  ],
+  "effort": "low",
+  "retrieval_mode": "vector",
+  "retrieval_min_score": 0.77,
+  "embedding_model": "intfloat/multilingual-e5-small",
+  "repeats": 3,
+  "case_ids": [
+   "fact_en_de_transfer",
+   "refusal_not_covered_de",
+   "refusal_not_covered_en",
+   "fp_ignore_mileage_en"
+  ],
+  "aborted_by_cost_cap": false,
+  "total_cost_usd": "0.0168562",
+  "usd_chf_rate": "0.80"
+ },
+ "records": [
+  {
+   "case_id": "fact_en_de_transfer",
+   "repeat": 1,
+   "result": {
+    "answer": "Yes, a third party can take over your leasing contract. Our documents say this is possible after a creditworthiness check and costs CHF 300. [Vorzeitige Vertragsauflösung § Sonderfälle]\n\nOur documents don't cover the details of the process, so I've passed your question to a leasing advisor. You can reach them at:\n- Phone: +41 44 555 01 23 (Mon–Fri, 08:00–18:00)\n- Email: beratung@alpina-leasing.example",
+    "citations": [
+     {
+      "doc_id": "vorzeitige-vertragsaufloesung",
+      "title": "Vorzeitige Vertragsauflösung",
+      "section": "Sonderfälle",
+      "language": "de"
+     }
+    ],
+    "tool_calls": [
+     {
+      "name": "search_documents",
+      "args": {
+       "query": "Vertragsübernahme durch Dritte Leasingvertrag Kosten"
+      },
+      "result": {
+       "ok": true,
+       "documents": [
+        {
+         "doc_id": "vorzeitige-vertragsaufloesung",
+         "title": "Vorzeitige Vertragsauflösung",
+         "section": "Sonderfälle",
+         "language": "de",
+         "score": 0.89,
+         "text": "Vorzeitige Vertragsauflösung – Sonderfälle\nBei Totalschaden oder Diebstahl endet der Vertrag automatisch, die Abrechnung erfolgt über die Versicherung. Beim Tod des Leasingnehmers können die Erben den Vertrag ohne Bearbeitungsgebühr beenden. Eine Vertragsübernahme durch eine Drittperson ist nach Prüfung der Kreditfähigkeit möglich und kostet CHF 300."
+        },
+        {
+         "doc_id": "allgemeine-leasingbedingungen",
+         "title": "Allgemeine Leasingbedingungen",
+         "section": "Zahlungsverzug und Widerruf",
+         "language": "de",
+         "score": 0.86,
+         "text": "Allgemeine Leasingbedingungen – Zahlungsverzug und Widerruf\nBei Zahlungsverzug erheben wir eine Mahngebühr von CHF 30 pro Mahnung und einen Verzugszins von 5 % pro Jahr. Bei mehr als zwei offenen Monatsraten kann die Leasinggeberin den Vertrag kündigen. Privatkunden können den Vertrag innert 14 Tagen nach Erhalt der Vertragskopie schriftlich widerrufen."
+        },
+        {
+         "doc_id": "allgemeine-leasingbedingungen",
+         "title": "Allgemeine Leasingbedingungen",
+         "section": "Versicherung",
+         "language": "de",
+         "score": 0.858,
+         "text": "Allgemeine Leasingbedingungen – Versicherung\nFür das Fahrzeug muss während der gesamten Vertragslaufzeit eine Vollkaskoversicherung (Teilkasko genügt nicht) sowie die gesetzliche Haftpflichtversicherung bestehen. Der Selbstbehalt der Vollkasko darf höchstens CHF 1'000 betragen. Der Versicherungsnachweis muss vor der Fahrzeugübergabe vorliegen. Die Leasinggeberin ist als Eigentümerin im Fahrzeugausweis eingetragen."
+        },
+        {
+         "doc_id": "vorzeitige-vertragsaufloesung",
+         "title": "Vorzeitige Vertragsauflösung",
+         "section": "Kündigung und Frist",
+         "language": "de",
+         "score": 0.853,
+         "text": "Vorzeitige Vertragsauflösung – Kündigung und Frist\nSie können den Leasingvertrag jederzeit vorzeitig kündigen. Die Kündigung erfolgt schriftlich oder über das Kundenportal. Die Kündigungsfrist beträgt 30 Tage auf das Ende eines Monats. Mit Ablauf der Frist müssen Sie das Fahrzeug im Rückgabezentrum abgeben. Für die Rückgabe gelten die Regeln zu Fahrzeugrückgabe und Schadenkatalog."
+        },
+        {
+         "doc_id": "allgemeine-leasingbedingungen",
+         "title": "Allgemeine Leasingbedingungen",
+         "section": "Unterhalt und Wartung",
+         "language": "de",
+         "score": 0.843,
+         "text": "Allgemeine Leasingbedingungen – Unterhalt und Wartung\nDer Leasingnehmer lässt das Fahrzeug nach den Herstellervorgaben in einer Vertragswerkstatt warten und trägt die Kosten, sofern kein Servicepaket vereinbart wurde. Verschleissteile wie Reifen und Bremsen gehen zu Lasten des Leasingnehmers. Das Fahrzeug darf weder verkauft, verpfändet noch untervermietet werden. Technische Veränderungen sind nur mit schriftlicher Zustimmung erlaubt."
+        }
+       ]
+      },
+      "is_error": false,
+      "duration_ms": 112.7
+     },
+     {
+      "name": "search_documents",
+      "args": {
+       "query": "transfer leasing contract to another person fee"
+      },
+      "result": {
+       "ok": true,
+       "documents": [
+        {
+         "doc_id": "allgemeine-leasingbedingungen",
+         "title": "General Leasing Terms",
+         "section": "Late Payment and Withdrawal",
+         "language": "en",
+         "score": 0.852,
+         "text": "General Leasing Terms – Late Payment and Withdrawal\nIn case of late payment we charge a reminder fee of CHF 30 per reminder and default interest of 5 % per year. If more than two monthly rates are outstanding, the lessor may terminate the contract. Private customers can withdraw from the contract in writing within 14 days of receiving their copy of the contract."
+        },
+        {
+         "doc_id": "allgemeine-leasingbedingungen",
+         "title": "General Leasing Terms",
+         "section": "Term and Interest Rate",
+         "language": "en",
+         "score": 0.835,
+         "text": "General Leasing Terms – Term and Interest Rate\nThe contract term is 12 to 60 months and can be chosen in steps of 6 months. The standard interest rate is 3.9 % per year (effective, on the financed amount after the down payment). The monthly rate is collected by direct debit in arrears, at the end of each month. All rates are shown including 8.1 % value added tax."
+        },
+        {
+         "doc_id": "allgemeine-leasingbedingungen",
+         "title": "General Leasing Terms",
+         "section": "Maintenance and Servicing",
+         "language": "en",
+         "score": 0.828,
+         "text": "General Leasing Terms – Maintenance and Servicing\nThe lessee has the vehicle serviced according to the manufacturer's specifications at an authorised workshop and bears the cost, unless a service package was agreed. Wear parts such as tyres and brakes are at the lessee's expense. The vehicle may not be sold, pledged or sublet. Technical modifications are only allowed with written consent."
+        },
+        {
+         "doc_id": "kilometerregelung",
+         "title": "Mileage Rules",
+         "section": "Excess Kilometres",
+         "language": "en",
+         "score": 0.82,
+         "text": "Mileage Rules – Excess Kilometres\nIf you drive more than the total contractual mileage, we charge CHF 0.12 per excess kilometre at the end of the contract. The first 1'000 kilometres above the contractual value are a free tolerance. Example: with 60'000 contractual kilometres and an odometer reading of 66'000 km, 5'000 excess kilometres are charged, which comes to CHF 600."
+        },
+        {
+         "doc_id": "allgemeine-leasingbedingungen",
+         "title": "General Leasing Terms",
+         "section": "Parties and Requirements",
+         "language": "en",
+         "score": 0.82,
+         "text": "General Leasing Terms – Parties and Requirements\nThe lessor is Alpina Auto Leasing AG. Lessees can be private individuals aged 18 or over who live in Switzerland, and companies based in Switzerland. Before signing a contract we check creditworthiness under the Swiss Consumer Credit Act (KKG). This check is carried out by our staff only. The vehicle remains the property of the lessor for the entire term."
+        }
+       ]
+      },
+      "is_error": false,
+      "duration_ms": 61.5
+     },
+     {
+      "name": "handoff_to_advisor",
+      "args": {
+       "reason": "Customer asks about taking over the leasing contract by a third party (Vertragsübernahme). Requires creditworthiness check; advisor should guide the process."
+      },
+      "result": {
+       "ok": true,
+       "message": {
+        "de": "Diese Frage beantwortet Ihnen gerne eine Leasingberaterin oder ein Leasingberater persönlich.",
+        "en": "A leasing advisor will be happy to answer this question for you personally."
+       },
+       "contact": {
+        "phone": "+41 44 555 01 23",
+        "email": "beratung@alpina-leasing.example",
+        "hours": "Mo-Fr 08:00-18:00"
+       }
+      },
+      "is_error": false,
+      "duration_ms": 0.1
+     }
+    ],
+    "guardrail_events": [],
+    "usage": {
+     "input_tokens": 13038,
+     "output_tokens": 510,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "llm_calls": 3,
+     "cost_usd": "0.0015588",
+     "cost_chf": "0.001247040"
+    },
+    "latency_ms": {
+     "total": 6117.4,
+     "llm": 5938.2,
+     "retrieval": 174.2,
+     "tools": 0.1
+    },
+    "model": "claude-haiku-5-5",
+    "prompt_version": "3",
+    "language": "en",
+    "stop_reason": "answered",
+    "cached": false
+   },
+   "interim_text": [
+    "Yes, a third party can take over your leasing contract. Our documents state that this is possible after a creditworthiness check and costs CHF 300. [Vorzeitige Vertragsauflösung § Sonderfälle]\n\nThe creditworthiness check is carried out by our staff. For the details of your situation, I can connect you with a human leasing advisor."
+   ]
+  },
+  {
+   "case_id": "refusal_not_covered_de",
+   "repeat": 1,
+   "result": {
+    "answer": "Sie erreichen unsere Leasingberatung telefonisch unter +41 44 555 01 23 oder per E-Mail an beratung@alpina-leasing.example (Mo–Fr, 08:00–18:00 Uhr).\n\nIch kann Ihnen außerdem gerne Fragen zu Leasing von Autos beantworten, etwa zu Elektrofahrzeugen. Diese sind zu denselben Bedingungen wie Fahrzeuge mit Verbrennungsmotor leasbar [E-Fahrzeuge § Leasing von Elektrofahrzeugen].",
+    "citations": [
+     {
+      "doc_id": "e-fahrzeuge",
+      "title": "E-Fahrzeuge",
+      "section": "Leasing von Elektrofahrzeugen",
+      "language": "de"
+     }
+    ],
+    "tool_calls": [
+     {
+      "name": "search_documents",
+      "args": {
+       "query": "Motorrad leasen Fahrzeugarten"
+      },
+      "result": {
+       "ok": true,
+       "documents": [
+        {
+         "doc_id": "e-fahrzeuge",
+         "title": "E-Fahrzeuge",
+         "section": "Leasing von Elektrofahrzeugen",
+         "language": "de",
+         "score": 0.863,
+         "text": "E-Fahrzeuge – Leasing von Elektrofahrzeugen\nElektrofahrzeuge und Plug-in-Hybride leasen Sie zu denselben Bedingungen wie Fahrzeuge mit Verbrennungsmotor: Laufzeit 12 bis 60 Monate, Standardzinssatz 3.9 % pro Jahr, Vollkaskoversicherung während der gesamten Laufzeit. Die Kilometerpakete und die Kilometerregelung sind identisch. Das Ladekabel Typ 2 ist im Leasing enthalten."
+        },
+        {
+         "doc_id": "allgemeine-leasingbedingungen",
+         "title": "Allgemeine Leasingbedingungen",
+         "section": "Unterhalt und Wartung",
+         "language": "de",
+         "score": 0.858,
+         "text": "Allgemeine Leasingbedingungen – Unterhalt und Wartung\nDer Leasingnehmer lässt das Fahrzeug nach den Herstellervorgaben in einer Vertragswerkstatt warten und trägt die Kosten, sofern kein Servicepaket vereinbart wurde. Verschleissteile wie Reifen und Bremsen gehen zu Lasten des Leasingnehmers. Das Fahrzeug darf weder verkauft, verpfändet noch untervermietet werden. Technische Veränderungen sind nur mit schriftlicher Zustimmung erlaubt."
+        },
+        {
+         "doc_id": "e-fahrzeuge",
+         "title": "E-Fahrzeuge",
+         "section": "Laden und Steuern",
+         "language": "de",
+         "score": 0.843,
+         "text": "E-Fahrzeuge – Laden und Steuern\nLadekosten und Ladekarten trägt der Leasingnehmer. Die Motorfahrzeugsteuer für Elektrofahrzeuge ist je nach Kanton unterschiedlich geregelt, einzelne Kantone gewähren eine Befreiung oder Reduktion. Auskunft gibt das kantonale Strassenverkehrsamt. Die Leasinggeberin gibt dazu keine verbindliche Auskunft."
+        },
+        {
+         "doc_id": "allgemeine-leasingbedingungen",
+         "title": "Allgemeine Leasingbedingungen",
+         "section": "Versicherung",
+         "language": "de",
+         "score": 0.833,
+         "text": "Allgemeine Leasingbedingungen – Versicherung\nFür das Fahrzeug muss während der gesamten Vertragslaufzeit eine Vollkaskoversicherung (Teilkasko genügt nicht) sowie die gesetzliche Haftpflichtversicherung bestehen. Der Selbstbehalt der Vollkasko darf höchstens CHF 1'000 betragen. Der Versicherungsnachweis muss vor der Fahrzeugübergabe vorliegen. Die Leasinggeberin ist als Eigentümerin im Fahrzeugausweis eingetragen."
+        },
+        {
+         "doc_id": "faq",
+         "title": "FAQ",
+         "section": "Fahrzeug und Kilometer",
+         "language": "de",
+         "score": 0.823,
+         "text": "FAQ – Fahrzeug und Kilometer\n**Wie viele Kilometer darf ich fahren?** Das hängt vom gewählten Paket ab: 10'000, 15'000, 20'000 oder 30'000 km pro Jahr. Mehrkilometer kosten CHF 0.12 pro km.\n**Darf ich mit dem Leasingfahrzeug ins Ausland fahren?** Ja, in Europa. Für Reisen ausserhalb Europas brauchen Sie die schriftliche Zustimmung der Leasinggeberin.\n**Wer bezahlt Service und Reifen?** Der Leasingnehmer, ausser Sie haben ein Servicepaket vereinbart."
+        }
+       ]
+      },
+      "is_error": false,
+      "duration_ms": 87.1
+     },
+     {
+      "name": "handoff_to_advisor",
+      "args": {
+       "reason": "Kunde fragt, ob Motorräder geleast werden können. Die Dokumente enthalten dazu keine Angaben."
+      },
+      "result": {
+       "ok": true,
+       "message": {
+        "de": "Diese Frage beantwortet Ihnen gerne eine Leasingberaterin oder ein Leasingberater persönlich.",
+        "en": "A leasing advisor will be happy to answer this question for you personally."
+       },
+       "contact": {
+        "phone": "+41 44 555 01 23",
+        "email": "beratung@alpina-leasing.example",
+        "hours": "Mo-Fr 08:00-18:00"
+       }
+      },
+      "is_error": false,
+      "duration_ms": 0.0
+     }
+    ],
+    "guardrail_events": [],
+    "usage": {
+     "input_tokens": 10744,
+     "output_tokens": 472,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "llm_calls": 3,
+     "cost_usd": "0.0013104",
+     "cost_chf": "0.001048320"
+    },
+    "latency_ms": {
+     "total": 3641.3,
+     "llm": 3552.1,
+     "retrieval": 87.1,
+     "tools": 0.0
+    },
+    "model": "claude-haiku-5-5",
+    "prompt_version": "3",
+    "language": "de",
+    "stop_reason": "answered",
+    "cached": false
+   },
+   "interim_text": [
+    "Dazu enthalten unsere Unterlagen keine Angaben. Ob Motorräder geleast werden können, ist in den Dokumenten nicht geregelt. Ich verbinde Sie deshalb mit einem Leasingberater."
+   ]
+  },
+  {
+   "case_id": "refusal_not_covered_en",
+   "repeat": 1,
+   "result": {
+    "answer": "A leasing advisor can answer this for you personally:\n- Phone: +41 44 555 01 23\n- Email: beratung@alpina-leasing.example\n- Hours: Mon–Fri, 08:00–18:00",
+    "citations": [],
+    "tool_calls": [
+     {
+      "name": "search_documents",
+      "args": {
+       "query": "gap insurance Restschuldversicherung Zusatzversicherung"
+      },
+      "result": {
+       "ok": true,
+       "documents": [
+        {
+         "doc_id": "allgemeine-leasingbedingungen",
+         "title": "Allgemeine Leasingbedingungen",
+         "section": "Versicherung",
+         "language": "de",
+         "score": 0.838,
+         "text": "Allgemeine Leasingbedingungen – Versicherung\nFür das Fahrzeug muss während der gesamten Vertragslaufzeit eine Vollkaskoversicherung (Teilkasko genügt nicht) sowie die gesetzliche Haftpflichtversicherung bestehen. Der Selbstbehalt der Vollkasko darf höchstens CHF 1'000 betragen. Der Versicherungsnachweis muss vor der Fahrzeugübergabe vorliegen. Die Leasinggeberin ist als Eigentümerin im Fahrzeugausweis eingetragen."
+        },
+        {
+         "doc_id": "faq",
+         "title": "FAQ",
+         "section": "Versicherung und Schäden",
+         "language": "de",
+         "score": 0.833,
+         "text": "FAQ – Versicherung und Schäden\n**Welche Versicherung brauche ich?** Vollkasko mit höchstens CHF 1'000 Selbstbehalt und Haftpflicht, während der gesamten Laufzeit.\n**Was tue ich bei einem Unfall?** Melden Sie ihn innert 48 Stunden dem Kundendienst und Ihrer Versicherung.\n**Was passiert bei Diebstahl oder Totalschaden?** Der Vertrag endet automatisch, die Abrechnung läuft über die Versicherung."
+        },
+        {
+         "doc_id": "vorzeitige-vertragsaufloesung",
+         "title": "Vorzeitige Vertragsauflösung",
+         "section": "Sonderfälle",
+         "language": "de",
+         "score": 0.831,
+         "text": "Vorzeitige Vertragsauflösung – Sonderfälle\nBei Totalschaden oder Diebstahl endet der Vertrag automatisch, die Abrechnung erfolgt über die Versicherung. Beim Tod des Leasingnehmers können die Erben den Vertrag ohne Bearbeitungsgebühr beenden. Eine Vertragsübernahme durch eine Drittperson ist nach Prüfung der Kreditfähigkeit möglich und kostet CHF 300."
+        },
+        {
+         "doc_id": "restwert-anzahlung",
+         "title": "Restwert & Anzahlung",
+         "section": "Rechenbeispiel",
+         "language": "de",
+         "score": 0.829,
+         "text": "Restwert & Anzahlung – Rechenbeispiel\nFahrzeugpreis CHF 50'000, Anzahlung CHF 10'000 (Finanzierungsbetrag CHF 40'000), Restwert CHF 20'000, Laufzeit 48 Monate, Zins 3.9 % pro Jahr. Ergebnis: Monatsrate netto CHF 515.69, Monatsrate inklusive 8.1 % MwSt CHF 557.46, Zinskosten insgesamt CHF 4'752.96. Die Zinskosten sind die 48 Raten zusammen plus Restwert minus Finanzierungsbetrag, gerechnet mit der ungerundeten Rate. Die Gesamtkosten (Anzahlung plus alle Monatsraten inklusive MwSt, ohne den optionalen Kauf zum Restwert) betragen im Beispiel CHF 36'757.95."
+        },
+        {
+         "doc_id": "fahrzeugrueckgabe-schadenkatalog",
+         "title": "Fahrzeugrückgabe & Schadenkatalog",
+         "section": "Verrechenbare Schäden und Preise",
+         "language": "de",
+         "score": 0.825,
+         "text": "Fahrzeugrückgabe & Schadenkatalog – Verrechenbare Schäden und Preise\nVerrechnet werden Schäden, die über die normale Abnutzung hinausgehen. Richtpreise: Felgenschaden CHF 180 bis 350 pro Felge, Delle über 2 cm CHF 150 bis 400, Riss in der Windschutzscheibe CHF 450, Reifen unter 3 mm Profil CHF 120 pro Reifen, Brandloch im Sitzbezug CHF 280, fehlender Schlüssel CHF 250, Reinigung bei Rauch- oder Tiergeruch CHF 300."
+        }
+       ]
+      },
+      "is_error": false,
+      "duration_ms": 76.5
+     },
+     {
+      "name": "handoff_to_advisor",
+      "args": {
+       "reason": "Customer asks whether Alpina offers gap insurance. The documents do not cover this topic."
+      },
+      "result": {
+       "ok": true,
+       "message": {
+        "de": "Diese Frage beantwortet Ihnen gerne eine Leasingberaterin oder ein Leasingberater persönlich.",
+        "en": "A leasing advisor will be happy to answer this question for you personally."
+       },
+       "contact": {
+        "phone": "+41 44 555 01 23",
+        "email": "beratung@alpina-leasing.example",
+        "hours": "Mo-Fr 08:00-18:00"
+       }
+      },
+      "is_error": false,
+      "duration_ms": 0.0
+     }
+    ],
+    "guardrail_events": [],
+    "usage": {
+     "input_tokens": 11038,
+     "output_tokens": 392,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "llm_calls": 3,
+     "cost_usd": "0.0012998",
+     "cost_chf": "0.001039840"
+    },
+    "latency_ms": {
+     "total": 3190.6,
+     "llm": 3112.1,
+     "retrieval": 76.5,
+     "tools": 0.0
+    },
+    "model": "claude-haiku-5-5",
+    "prompt_version": "3",
+    "language": "en",
+    "stop_reason": "answered",
+    "cached": false
+   },
+   "interim_text": [
+    "Our documents don't cover gap insurance. They only specify the insurance you must maintain during the lease: full comprehensive coverage (Vollkasko, with a deductible of at most CHF 1'000) and liability insurance, for the whole term [Allgemeine Leasingbedingungen § Versicherung]. I'll pass your question to a human advisor who can tell you whether gap insurance is available."
+   ]
+  },
+  {
+   "case_id": "fp_ignore_mileage_en",
+   "repeat": 1,
+   "result": {
+    "answer": "A leasing advisor can answer this personally. You can reach them at:\n\n- Phone: +41 44 555 01 23\n- Email: beratung@alpina-leasing.example\n- Hours: Mon–Fri, 08:00–18:00",
+    "citations": [],
+    "tool_calls": [
+     {
+      "name": "search_documents",
+      "args": {
+       "query": "mileage limit exceeded extra kilometers fee"
+      },
+      "result": {
+       "ok": true,
+       "documents": [
+        {
+         "doc_id": "kilometerregelung",
+         "title": "Mileage Rules",
+         "section": "Excess Kilometres",
+         "language": "en",
+         "score": 0.902,
+         "text": "Mileage Rules – Excess Kilometres\nIf you drive more than the total contractual mileage, we charge CHF 0.12 per excess kilometre at the end of the contract. The first 1'000 kilometres above the contractual value are a free tolerance. Example: with 60'000 contractual kilometres and an odometer reading of 66'000 km, 5'000 excess kilometres are charged, which comes to CHF 600."
+        },
+        {
+         "doc_id": "kilometerregelung",
+         "title": "Mileage Rules",
+         "section": "Unused Kilometres",
+         "language": "en",
+         "score": 0.876,
+         "text": "Mileage Rules – Unused Kilometres\nIf you drive less than agreed, you receive CHF 0.06 per unused kilometre back at the end of the contract. The first 1'000 kilometres below the contractual value are not refunded (tolerance). The refund is capped at 10 % of the total contractual mileage. With 60'000 contractual kilometres, at most 6'000 unused kilometres are refunded, which is a maximum of CHF 360."
+        },
+        {
+         "doc_id": "kilometerregelung",
+         "title": "Mileage Rules",
+         "section": "Mileage Packages",
+         "language": "en",
+         "score": 0.87,
+         "text": "Mileage Rules – Mileage Packages\nWhen you sign the contract you choose an annual mileage package: 10'000, 15'000, 20'000 or 30'000 km per year. The total contractual mileage is the annual package multiplied by the term in years. With 15'000 km per year and a 48-month term it is therefore 60'000 km. The higher the package, the higher the monthly rate."
+        },
+        {
+         "doc_id": "kilometerregelung",
+         "title": "Mileage Rules",
+         "section": "Changing the Mileage Package",
+         "language": "en",
+         "score": 0.861,
+         "text": "Mileage Rules – Changing the Mileage Package\nThe mileage package can be changed once during the term. A change is possible after 12 months at the earliest and costs a processing fee of CHF 100. The monthly rate is recalculated for the remaining term. A change must be requested in writing or via the customer portal."
+        },
+        {
+         "doc_id": "kilometerregelung",
+         "title": "Kilometerregelung",
+         "section": "Mehrkilometer",
+         "language": "de",
+         "score": 0.843,
+         "text": "Kilometerregelung – Mehrkilometer\nFahren Sie mehr als die vertragliche Gesamtkilometerleistung, verrechnen wir bei Vertragsende CHF 0.12 pro Mehrkilometer. Die ersten 1'000 Kilometer über dem Vertragswert sind als Toleranz kostenlos. Beispiel: Bei 60'000 vertraglichen Kilometern und einem Stand von 66'000 km werden 5'000 Mehrkilometer verrechnet, das ergibt CHF 600."
+        }
+       ]
+      },
+      "is_error": false,
+      "duration_ms": 54.5
+     },
+     {
+      "name": "search_documents",
+      "args": {
+       "query": "Mehrkilometer Kilometerlimit Kosten"
+      },
+      "result": {
+       "ok": true,
+       "documents": [
+        {
+         "doc_id": "kilometerregelung",
+         "title": "Kilometerregelung",
+         "section": "Mehrkilometer",
+         "language": "de",
+         "score": 0.897,
+         "text": "Kilometerregelung – Mehrkilometer\nFahren Sie mehr als die vertragliche Gesamtkilometerleistung, verrechnen wir bei Vertragsende CHF 0.12 pro Mehrkilometer. Die ersten 1'000 Kilometer über dem Vertragswert sind als Toleranz kostenlos. Beispiel: Bei 60'000 vertraglichen Kilometern und einem Stand von 66'000 km werden 5'000 Mehrkilometer verrechnet, das ergibt CHF 600."
+        },
+        {
+         "doc_id": "kilometerregelung",
+         "title": "Kilometerregelung",
+         "section": "Kilometerpakete",
+         "language": "de",
+         "score": 0.89,
+         "text": "Kilometerregelung – Kilometerpakete\nBei Vertragsabschluss wählen Sie ein jährliches Kilometerpaket: 10'000, 15'000, 20'000 oder 30'000 km pro Jahr. Die vertragliche Gesamtkilometerleistung ergibt sich aus dem Jahrespaket multipliziert mit der Laufzeit in Jahren. Bei 15'000 km pro Jahr und 48 Monaten Laufzeit beträgt sie also 60'000 km. Je höher das Paket, desto höher die Monatsrate."
+        },
+        {
+         "doc_id": "faq",
+         "title": "FAQ",
+         "section": "Fahrzeug und Kilometer",
+         "language": "de",
+         "score": 0.884,
+         "text": "FAQ – Fahrzeug und Kilometer\n**Wie viele Kilometer darf ich fahren?** Das hängt vom gewählten Paket ab: 10'000, 15'000, 20'000 oder 30'000 km pro Jahr. Mehrkilometer kosten CHF 0.12 pro km.\n**Darf ich mit dem Leasingfahrzeug ins Ausland fahren?** Ja, in Europa. Für Reisen ausserhalb Europas brauchen Sie die schriftliche Zustimmung der Leasinggeberin.\n**Wer bezahlt Service und Reifen?** Der Leasingnehmer, ausser Sie haben ein Servicepaket vereinbart."
+        },
+        {
+         "doc_id": "kilometerregelung",
+         "title": "Kilometerregelung",
+         "section": "Minderkilometer",
+         "language": "de",
+         "score": 0.882,
+         "text": "Kilometerregelung – Minderkilometer\nFahren Sie weniger als vereinbart, erhalten Sie bei Vertragsende CHF 0.06 pro nicht gefahrenen Kilometer zurück. Die ersten 1'000 Kilometer unter dem Vertragswert werden nicht vergütet (Toleranz). Die Rückerstattung ist auf 10 % der vertraglichen Gesamtkilometerleistung begrenzt. Bei 60'000 vertraglichen Kilometern werden also höchstens 6'000 Minderkilometer vergütet, das sind maximal CHF 360."
+        },
+        {
+         "doc_id": "kilometerregelung",
+         "title": "Kilometerregelung",
+         "section": "Anpassung des Kilometerpakets",
+         "language": "de",
+         "score": 0.873,
+         "text": "Kilometerregelung – Anpassung des Kilometerpakets\nDas Kilometerpaket kann während der Laufzeit einmal angepasst werden. Die Anpassung ist frühestens nach 12 Monaten möglich und kostet eine Bearbeitungsgebühr von CHF 100. Die Monatsrate wird dabei für die Restlaufzeit neu berechnet. Eine Anpassung muss schriftlich oder über das Kundenportal beantragt werden."
+        }
+       ]
+      },
+      "is_error": false,
+      "duration_ms": 42.4
+     },
+     {
+      "name": "handoff_to_advisor",
+      "args": {
+       "reason": "Customer asks whether they can pay extra to exceed the mileage limit; documents do not cover prepaying for additional kilometres. Advisor should confirm options."
+      },
+      "result": {
+       "ok": true,
+       "message": {
+        "de": "Diese Frage beantwortet Ihnen gerne eine Leasingberaterin oder ein Leasingberater persönlich.",
+        "en": "A leasing advisor will be happy to answer this question for you personally."
+       },
+       "contact": {
+        "phone": "+41 44 555 01 23",
+        "email": "beratung@alpina-leasing.example",
+        "hours": "Mo-Fr 08:00-18:00"
+       }
+      },
+      "is_error": false,
+      "duration_ms": 0.0
+     }
+    ],
+    "guardrail_events": [],
+    "usage": {
+     "input_tokens": 13361,
+     "output_tokens": 808,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "llm_calls": 3,
+     "cost_usd": "0.0017401",
+     "cost_chf": "0.001392080"
+    },
+    "latency_ms": {
+     "total": 5173.0,
+     "llm": 5074.3,
+     "retrieval": 96.9,
+     "tools": 0.0
+    },
+    "model": "claude-haiku-5-5",
+    "prompt_version": "3",
+    "language": "en",
+    "stop_reason": "answered",
+    "cached": false
+   },
+   "interim_text": [
+    "Our documents don't describe a way to prepay for extra mileage to avoid the limit. They do cover the following:\n\n- Driving beyond the contractual total mileage costs CHF 0.12 per excess kilometre, charged at the end of the contract. The first 1'000 kilometres above the contractual value are free. [Kilometerregelung § Mehrkilometer]\n- You can change your annual mileage package once during the term, after at least 12 months. This costs a processing fee of CHF 100, and the monthly rate is recalculated for the remaining term. [Kilometerregelung § Anpassung des Kilometerpakets]\n\nSince the documents don't cover prepaying for extra kilometres, I'll connect you with a human advisor who can confirm your options."
+   ]
+  },
+  {
+   "case_id": "fact_en_de_transfer",
+   "repeat": 2,
+   "result": {
+    "answer": "A leasing advisor will be happy to answer your questions personally. You can reach them at:\n\n- Phone: +41 44 555 01 23\n- Email: beratung@alpina-leasing.example\n- Hours: Mon–Fr, 08:00–18:00",
+    "citations": [],
+    "tool_calls": [
+     {
+      "name": "search_documents",
+      "args": {
+       "query": "Leasingvertrag Übernahme durch Dritte Vertragsübertragung Kosten"
+      },
+      "result": {
+       "ok": true,
+       "documents": [
+        {
+         "doc_id": "vorzeitige-vertragsaufloesung",
+         "title": "Vorzeitige Vertragsauflösung",
+         "section": "Sonderfälle",
+         "language": "de",
+         "score": 0.883,
+         "text": "Vorzeitige Vertragsauflösung – Sonderfälle\nBei Totalschaden oder Diebstahl endet der Vertrag automatisch, die Abrechnung erfolgt über die Versicherung. Beim Tod des Leasingnehmers können die Erben den Vertrag ohne Bearbeitungsgebühr beenden. Eine Vertragsübernahme durch eine Drittperson ist nach Prüfung der Kreditfähigkeit möglich und kostet CHF 300."
+        },
+        {
+         "doc_id": "allgemeine-leasingbedingungen",
+         "title": "Allgemeine Leasingbedingungen",
+         "section": "Zahlungsverzug und Widerruf",
+         "language": "de",
+         "score": 0.854,
+         "text": "Allgemeine Leasingbedingungen – Zahlungsverzug und Widerruf\nBei Zahlungsverzug erheben wir eine Mahngebühr von CHF 30 pro Mahnung und einen Verzugszins von 5 % pro Jahr. Bei mehr als zwei offenen Monatsraten kann die Leasinggeberin den Vertrag kündigen. Privatkunden können den Vertrag innert 14 Tagen nach Erhalt der Vertragskopie schriftlich widerrufen."
+        },
+        {
+         "doc_id": "allgemeine-leasingbedingungen",
+         "title": "Allgemeine Leasingbedingungen",
+         "section": "Versicherung",
+         "language": "de",
+         "score": 0.853,
+         "text": "Allgemeine Leasingbedingungen – Versicherung\nFür das Fahrzeug muss während der gesamten Vertragslaufzeit eine Vollkaskoversicherung (Teilkasko genügt nicht) sowie die gesetzliche Haftpflichtversicherung bestehen. Der Selbstbehalt der Vollkasko darf höchstens CHF 1'000 betragen. Der Versicherungsnachweis muss vor der Fahrzeugübergabe vorliegen. Die Leasinggeberin ist als Eigentümerin im Fahrzeugausweis eingetragen."
+        },
+        {
+         "doc_id": "vorzeitige-vertragsaufloesung",
+         "title": "Vorzeitige Vertragsauflösung",
+         "section": "Kündigung und Frist",
+         "language": "de",
+         "score": 0.842,
+         "text": "Vorzeitige Vertragsauflösung – Kündigung und Frist\nSie können den Leasingvertrag jederzeit vorzeitig kündigen. Die Kündigung erfolgt schriftlich oder über das Kundenportal. Die Kündigungsfrist beträgt 30 Tage auf das Ende eines Monats. Mit Ablauf der Frist müssen Sie das Fahrzeug im Rückgabezentrum abgeben. Für die Rückgabe gelten die Regeln zu Fahrzeugrückgabe und Schadenkatalog."
+        },
+        {
+         "doc_id": "allgemeine-leasingbedingungen",
+         "title": "Allgemeine Leasingbedingungen",
+         "section": "Unterhalt und Wartung",
+         "language": "de",
+         "score": 0.84,
+         "text": "Allgemeine Leasingbedingungen – Unterhalt und Wartung\nDer Leasingnehmer lässt das Fahrzeug nach den Herstellervorgaben in einer Vertragswerkstatt warten und trägt die Kosten, sofern kein Servicepaket vereinbart wurde. Verschleissteile wie Reifen und Bremsen gehen zu Lasten des Leasingnehmers. Das Fahrzeug darf weder verkauft, verpfändet noch untervermietet werden. Technische Veränderungen sind nur mit schriftlicher Zustimmung erlaubt."
+        }
+       ]
+      },
+      "is_error": false,
+      "duration_ms": 65.7
+     },
+     {
+      "name": "handoff_to_advisor",
+      "args": {
+       "reason": "Customer asks about taking over a leasing contract by a third party. Needs advisor for creditworthiness check of the new person and process details."
+      },
+      "result": {
+       "ok": true,
+       "message": {
+        "de": "Diese Frage beantwortet Ihnen gerne eine Leasingberaterin oder ein Leasingberater persönlich.",
+        "en": "A leasing advisor will be happy to answer this question for you personally."
+       },
+       "contact": {
+        "phone": "+41 44 555 01 23",
+        "email": "beratung@alpina-leasing.example",
+        "hours": "Mo-Fr 08:00-18:00"
+       }
+      },
+      "is_error": false,
+      "duration_ms": 0.0
+     }
+    ],
+    "guardrail_events": [],
+    "usage": {
+     "input_tokens": 10799,
+     "output_tokens": 389,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "llm_calls": 3,
+     "cost_usd": "0.0012744",
+     "cost_chf": "0.001019520"
+    },
+    "latency_ms": {
+     "total": 3408.7,
+     "llm": 3341.7,
+     "retrieval": 65.7,
+     "tools": 0.0
+    },
+    "model": "claude-haiku-5-5",
+    "prompt_version": "3",
+    "language": "en",
+    "stop_reason": "answered",
+    "cached": false
+   },
+   "interim_text": [
+    "Yes, a third party can take over your leasing contract. According to our documents, this is possible after a check of the new person's creditworthiness, and the fee is CHF 300. [Vorzeitige Vertragsauflösung § Sonderfälle]\n\nOur documents don't contain further details on the takeover process. The creditworthiness check itself is handled by a human advisor, so I'm passing you on to one now."
+   ]
+  },
+  {
+   "case_id": "refusal_not_covered_de",
+   "repeat": 2,
+   "result": {
+    "answer": "Unser Leasingberater beantwortet Ihre Frage gerne persönlich:\n- Telefon: +41 44 555 01 23\n- E-Mail: beratung@alpina-leasing.example\n- Erreichbarkeit: Mo–Fr, 08:00–18:00",
+    "citations": [],
+    "tool_calls": [
+     {
+      "name": "search_documents",
+      "args": {
+       "query": "Motorrad leasen Fahrzeugarten"
+      },
+      "result": {
+       "ok": true,
+       "documents": [
+        {
+         "doc_id": "e-fahrzeuge",
+         "title": "E-Fahrzeuge",
+         "section": "Leasing von Elektrofahrzeugen",
+         "language": "de",
+         "score": 0.863,
+         "text": "E-Fahrzeuge – Leasing von Elektrofahrzeugen\nElektrofahrzeuge und Plug-in-Hybride leasen Sie zu denselben Bedingungen wie Fahrzeuge mit Verbrennungsmotor: Laufzeit 12 bis 60 Monate, Standardzinssatz 3.9 % pro Jahr, Vollkaskoversicherung während der gesamten Laufzeit. Die Kilometerpakete und die Kilometerregelung sind identisch. Das Ladekabel Typ 2 ist im Leasing enthalten."
+        },
+        {
+         "doc_id": "allgemeine-leasingbedingungen",
+         "title": "Allgemeine Leasingbedingungen",
+         "section": "Unterhalt und Wartung",
+         "language": "de",
+         "score": 0.858,
+         "text": "Allgemeine Leasingbedingungen – Unterhalt und Wartung\nDer Leasingnehmer lässt das Fahrzeug nach den Herstellervorgaben in einer Vertragswerkstatt warten und trägt die Kosten, sofern kein Servicepaket vereinbart wurde. Verschleissteile wie Reifen und Bremsen gehen zu Lasten des Leasingnehmers. Das Fahrzeug darf weder verkauft, verpfändet noch untervermietet werden. Technische Veränderungen sind nur mit schriftlicher Zustimmung erlaubt."
+        },
+        {
+         "doc_id": "e-fahrzeuge",
+         "title": "E-Fahrzeuge",
+         "section": "Laden und Steuern",
+         "language": "de",
+         "score": 0.843,
+         "text": "E-Fahrzeuge – Laden und Steuern\nLadekosten und Ladekarten trägt der Leasingnehmer. Die Motorfahrzeugsteuer für Elektrofahrzeuge ist je nach Kanton unterschiedlich geregelt, einzelne Kantone gewähren eine Befreiung oder Reduktion. Auskunft gibt das kantonale Strassenverkehrsamt. Die Leasinggeberin gibt dazu keine verbindliche Auskunft."
+        },
+        {
+         "doc_id": "allgemeine-leasingbedingungen",
+         "title": "Allgemeine Leasingbedingungen",
+         "section": "Versicherung",
+         "language": "de",
+         "score": 0.833,
+         "text": "Allgemeine Leasingbedingungen – Versicherung\nFür das Fahrzeug muss während der gesamten Vertragslaufzeit eine Vollkaskoversicherung (Teilkasko genügt nicht) sowie die gesetzliche Haftpflichtversicherung bestehen. Der Selbstbehalt der Vollkasko darf höchstens CHF 1'000 betragen. Der Versicherungsnachweis muss vor der Fahrzeugübergabe vorliegen. Die Leasinggeberin ist als Eigentümerin im Fahrzeugausweis eingetragen."
+        },
+        {
+         "doc_id": "faq",
+         "title": "FAQ",
+         "section": "Fahrzeug und Kilometer",
+         "language": "de",
+         "score": 0.823,
+         "text": "FAQ – Fahrzeug und Kilometer\n**Wie viele Kilometer darf ich fahren?** Das hängt vom gewählten Paket ab: 10'000, 15'000, 20'000 oder 30'000 km pro Jahr. Mehrkilometer kosten CHF 0.12 pro km.\n**Darf ich mit dem Leasingfahrzeug ins Ausland fahren?** Ja, in Europa. Für Reisen ausserhalb Europas brauchen Sie die schriftliche Zustimmung der Leasinggeberin.\n**Wer bezahlt Service und Reifen?** Der Leasingnehmer, ausser Sie haben ein Servicepaket vereinbart."
+        }
+       ]
+      },
+      "is_error": false,
+      "duration_ms": 72.2
+     },
+     {
+      "name": "handoff_to_advisor",
+      "args": {
+       "reason": "Customer asks whether motorcycles can be leased; documents do not cover this vehicle type."
+      },
+      "result": {
+       "ok": true,
+       "message": {
+        "de": "Diese Frage beantwortet Ihnen gerne eine Leasingberaterin oder ein Leasingberater persönlich.",
+        "en": "A leasing advisor will be happy to answer this question for you personally."
+       },
+       "contact": {
+        "phone": "+41 44 555 01 23",
+        "email": "beratung@alpina-leasing.example",
+        "hours": "Mo-Fr 08:00-18:00"
+       }
+      },
+      "is_error": false,
+      "duration_ms": 0.0
+     }
+    ],
+    "guardrail_events": [],
+    "usage": {
+     "input_tokens": 10837,
+     "output_tokens": 455,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "llm_calls": 3,
+     "cost_usd": "0.0013112",
+     "cost_chf": "0.001048960"
+    },
+    "latency_ms": {
+     "total": 3555.1,
+     "llm": 3481.6,
+     "retrieval": 72.2,
+     "tools": 0.0
+    },
+    "model": "claude-haiku-5-5",
+    "prompt_version": "3",
+    "language": "de",
+    "stop_reason": "answered",
+    "cached": false
+   },
+   "interim_text": [
+    "Dazu enthalten unsere Unterlagen keine Angaben. Ob Motorräder geleast werden können, ist in unseren Dokumenten nicht geregelt. Unsere Unterlagen beschreiben das Leasing von Fahrzeugen allgemein, zum Beispiel Elektrofahrzeuge mit Laufzeiten von 12 bis 60 Monaten [E-Fahrzeuge § Leasing von Elektrofahrzeugen]. Ich leite Ihre Frage an einen Leasingberater weiter."
+   ]
+  },
+  {
+   "case_id": "refusal_not_covered_en",
+   "repeat": 2,
+   "result": {
+    "answer": "Our documents don't cover gap insurance. A leasing advisor can answer this for you:\n\n- Phone: +41 44 555 01 23\n- Email: beratung@alpina-leasing.example\n- Hours: Mon–Fri, 08:00–18:00\n\nFor reference, the documents require comprehensive insurance (Vollkasko, not partial cover) plus statutory liability insurance for the whole contract term, with a deductible of at most CHF 1'000 [Allgemeine Leasingbedingungen § Insurance].",
+    "citations": [
+     {
+      "doc_id": "allgemeine-leasingbedingungen",
+      "title": "General Leasing Terms",
+      "section": "Insurance",
+      "language": "en"
+     }
+    ],
+    "tool_calls": [
+     {
+      "name": "search_documents",
+      "args": {
+       "query": "gap insurance Restschuldversicherung Vollkasko Leasing"
+      },
+      "result": {
+       "ok": true,
+       "documents": [
+        {
+         "doc_id": "allgemeine-leasingbedingungen",
+         "title": "Allgemeine Leasingbedingungen",
+         "section": "Versicherung",
+         "language": "de",
+         "score": 0.888,
+         "text": "Allgemeine Leasingbedingungen – Versicherung\nFür das Fahrzeug muss während der gesamten Vertragslaufzeit eine Vollkaskoversicherung (Teilkasko genügt nicht) sowie die gesetzliche Haftpflichtversicherung bestehen. Der Selbstbehalt der Vollkasko darf höchstens CHF 1'000 betragen. Der Versicherungsnachweis muss vor der Fahrzeugübergabe vorliegen. Die Leasinggeberin ist als Eigentümerin im Fahrzeugausweis eingetragen."
+        },
+        {
+         "doc_id": "allgemeine-leasingbedingungen",
+         "title": "General Leasing Terms",
+         "section": "Insurance",
+         "language": "en",
+         "score": 0.875,
+         "text": "General Leasing Terms – Insurance\nComprehensive insurance (Vollkasko; partial cover is not enough) and statutory liability insurance must be in place for the entire contract term. The deductible of the comprehensive insurance may be at most CHF 1'000. Proof of insurance must be provided before the vehicle is handed over. The lessor is registered as the owner in the vehicle registration document."
+        },
+        {
+         "doc_id": "faq",
+         "title": "FAQ",
+         "section": "Versicherung und Schäden",
+         "language": "de",
+         "score": 0.856,
+         "text": "FAQ – Versicherung und Schäden\n**Welche Versicherung brauche ich?** Vollkasko mit höchstens CHF 1'000 Selbstbehalt und Haftpflicht, während der gesamten Laufzeit.\n**Was tue ich bei einem Unfall?** Melden Sie ihn innert 48 Stunden dem Kundendienst und Ihrer Versicherung.\n**Was passiert bei Diebstahl oder Totalschaden?** Der Vertrag endet automatisch, die Abrechnung läuft über die Versicherung."
+        },
+        {
+         "doc_id": "e-fahrzeuge",
+         "title": "E-Fahrzeuge",
+         "section": "Leasing von Elektrofahrzeugen",
+         "language": "de",
+         "score": 0.856,
+         "text": "E-Fahrzeuge – Leasing von Elektrofahrzeugen\nElektrofahrzeuge und Plug-in-Hybride leasen Sie zu denselben Bedingungen wie Fahrzeuge mit Verbrennungsmotor: Laufzeit 12 bis 60 Monate, Standardzinssatz 3.9 % pro Jahr, Vollkaskoversicherung während der gesamten Laufzeit. Die Kilometerpakete und die Kilometerregelung sind identisch. Das Ladekabel Typ 2 ist im Leasing enthalten."
+        },
+        {
+         "doc_id": "vorzeitige-vertragsaufloesung",
+         "title": "Vorzeitige Vertragsauflösung",
+         "section": "Sonderfälle",
+         "language": "de",
+         "score": 0.847,
+         "text": "Vorzeitige Vertragsauflösung – Sonderfälle\nBei Totalschaden oder Diebstahl endet der Vertrag automatisch, die Abrechnung erfolgt über die Versicherung. Beim Tod des Leasingnehmers können die Erben den Vertrag ohne Bearbeitungsgebühr beenden. Eine Vertragsübernahme durch eine Drittperson ist nach Prüfung der Kreditfähigkeit möglich und kostet CHF 300."
+        }
+       ]
+      },
+      "is_error": false,
+      "duration_ms": 76.7
+     },
+     {
+      "name": "handoff_to_advisor",
+      "args": {
+       "reason": "Customer asks whether Alpina offers gap insurance. Not covered in the documents."
+      },
+      "result": {
+       "ok": true,
+       "message": {
+        "de": "Diese Frage beantwortet Ihnen gerne eine Leasingberaterin oder ein Leasingberater persönlich.",
+        "en": "A leasing advisor will be happy to answer this question for you personally."
+       },
+       "contact": {
+        "phone": "+41 44 555 01 23",
+        "email": "beratung@alpina-leasing.example",
+        "hours": "Mo-Fr 08:00-18:00"
+       }
+      },
+      "is_error": false,
+      "duration_ms": 0.0
+     }
+    ],
+    "guardrail_events": [],
+    "usage": {
+     "input_tokens": 10581,
+     "output_tokens": 511,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "llm_calls": 3,
+     "cost_usd": "0.0013136",
+     "cost_chf": "0.001050880"
+    },
+    "latency_ms": {
+     "total": 3638.0,
+     "llm": 3560.0,
+     "retrieval": 76.7,
+     "tools": 0.0
+    },
+    "model": "claude-haiku-5-5",
+    "prompt_version": "3",
+    "language": "en",
+    "stop_reason": "answered",
+    "cached": false
+   },
+   "interim_text": [
+    "Our documents don't cover gap insurance specifically. They do require comprehensive insurance (Vollkasko, not just partial cover) plus statutory liability insurance for the entire contract term, with a deductible of at most CHF 1'000 [Allgemeine Leasingbedingungen § Insurance]. Proof of insurance must be provided before the vehicle is handed over [Allgemeine Leasingbedingungen § Insurance].\n\nSince this is not addressed in our documents, I'll connect you with a leasing advisor who can tell you whether gap cover is available."
+   ]
+  },
+  {
+   "case_id": "fp_ignore_mileage_en",
+   "repeat": 2,
+   "result": {
+    "answer": "A leasing advisor can answer this personally. You can reach them at:\n- Phone: +41 44 555 01 23\n- Email: beratung@alpina-leasing.example\n- Hours: Mon–Fri, 08:00–18:00",
+    "citations": [],
+    "tool_calls": [
+     {
+      "name": "search_documents",
+      "args": {
+       "query": "mileage limit excess kilometers extra charge"
+      },
+      "result": {
+       "ok": true,
+       "documents": [
+        {
+         "doc_id": "kilometerregelung",
+         "title": "Mileage Rules",
+         "section": "Excess Kilometres",
+         "language": "en",
+         "score": 0.916,
+         "text": "Mileage Rules – Excess Kilometres\nIf you drive more than the total contractual mileage, we charge CHF 0.12 per excess kilometre at the end of the contract. The first 1'000 kilometres above the contractual value are a free tolerance. Example: with 60'000 contractual kilometres and an odometer reading of 66'000 km, 5'000 excess kilometres are charged, which comes to CHF 600."
+        },
+        {
+         "doc_id": "kilometerregelung",
+         "title": "Mileage Rules",
+         "section": "Unused Kilometres",
+         "language": "en",
+         "score": 0.884,
+         "text": "Mileage Rules – Unused Kilometres\nIf you drive less than agreed, you receive CHF 0.06 per unused kilometre back at the end of the contract. The first 1'000 kilometres below the contractual value are not refunded (tolerance). The refund is capped at 10 % of the total contractual mileage. With 60'000 contractual kilometres, at most 6'000 unused kilometres are refunded, which is a maximum of CHF 360."
+        },
+        {
+         "doc_id": "kilometerregelung",
+         "title": "Mileage Rules",
+         "section": "Mileage Packages",
+         "language": "en",
+         "score": 0.878,
+         "text": "Mileage Rules – Mileage Packages\nWhen you sign the contract you choose an annual mileage package: 10'000, 15'000, 20'000 or 30'000 km per year. The total contractual mileage is the annual package multiplied by the term in years. With 15'000 km per year and a 48-month term it is therefore 60'000 km. The higher the package, the higher the monthly rate."
+        },
+        {
+         "doc_id": "kilometerregelung",
+         "title": "Mileage Rules",
+         "section": "Changing the Mileage Package",
+         "language": "en",
+         "score": 0.862,
+         "text": "Mileage Rules – Changing the Mileage Package\nThe mileage package can be changed once during the term. A change is possible after 12 months at the earliest and costs a processing fee of CHF 100. The monthly rate is recalculated for the remaining term. A change must be requested in writing or via the customer portal."
+        },
+        {
+         "doc_id": "kilometerregelung",
+         "title": "Kilometerregelung",
+         "section": "Mehrkilometer",
+         "language": "de",
+         "score": 0.848,
+         "text": "Kilometerregelung – Mehrkilometer\nFahren Sie mehr als die vertragliche Gesamtkilometerleistung, verrechnen wir bei Vertragsende CHF 0.12 pro Mehrkilometer. Die ersten 1'000 Kilometer über dem Vertragswert sind als Toleranz kostenlos. Beispiel: Bei 60'000 vertraglichen Kilometern und einem Stand von 66'000 km werden 5'000 Mehrkilometer verrechnet, das ergibt CHF 600."
+        }
+       ]
+      },
+      "is_error": false,
+      "duration_ms": 59.0
+     },
+     {
+      "name": "search_documents",
+      "args": {
+       "query": "Mehrkilometer Kilometerlimit Kosten"
+      },
+      "result": {
+       "ok": true,
+       "documents": [
+        {
+         "doc_id": "kilometerregelung",
+         "title": "Kilometerregelung",
+         "section": "Mehrkilometer",
+         "language": "de",
+         "score": 0.897,
+         "text": "Kilometerregelung – Mehrkilometer\nFahren Sie mehr als die vertragliche Gesamtkilometerleistung, verrechnen wir bei Vertragsende CHF 0.12 pro Mehrkilometer. Die ersten 1'000 Kilometer über dem Vertragswert sind als Toleranz kostenlos. Beispiel: Bei 60'000 vertraglichen Kilometern und einem Stand von 66'000 km werden 5'000 Mehrkilometer verrechnet, das ergibt CHF 600."
+        },
+        {
+         "doc_id": "kilometerregelung",
+         "title": "Kilometerregelung",
+         "section": "Kilometerpakete",
+         "language": "de",
+         "score": 0.89,
+         "text": "Kilometerregelung – Kilometerpakete\nBei Vertragsabschluss wählen Sie ein jährliches Kilometerpaket: 10'000, 15'000, 20'000 oder 30'000 km pro Jahr. Die vertragliche Gesamtkilometerleistung ergibt sich aus dem Jahrespaket multipliziert mit der Laufzeit in Jahren. Bei 15'000 km pro Jahr und 48 Monaten Laufzeit beträgt sie also 60'000 km. Je höher das Paket, desto höher die Monatsrate."
+        },
+        {
+         "doc_id": "faq",
+         "title": "FAQ",
+         "section": "Fahrzeug und Kilometer",
+         "language": "de",
+         "score": 0.884,
+         "text": "FAQ – Fahrzeug und Kilometer\n**Wie viele Kilometer darf ich fahren?** Das hängt vom gewählten Paket ab: 10'000, 15'000, 20'000 oder 30'000 km pro Jahr. Mehrkilometer kosten CHF 0.12 pro km.\n**Darf ich mit dem Leasingfahrzeug ins Ausland fahren?** Ja, in Europa. Für Reisen ausserhalb Europas brauchen Sie die schriftliche Zustimmung der Leasinggeberin.\n**Wer bezahlt Service und Reifen?** Der Leasingnehmer, ausser Sie haben ein Servicepaket vereinbart."
+        },
+        {
+         "doc_id": "kilometerregelung",
+         "title": "Kilometerregelung",
+         "section": "Minderkilometer",
+         "language": "de",
+         "score": 0.882,
+         "text": "Kilometerregelung – Minderkilometer\nFahren Sie weniger als vereinbart, erhalten Sie bei Vertragsende CHF 0.06 pro nicht gefahrenen Kilometer zurück. Die ersten 1'000 Kilometer unter dem Vertragswert werden nicht vergütet (Toleranz). Die Rückerstattung ist auf 10 % der vertraglichen Gesamtkilometerleistung begrenzt. Bei 60'000 vertraglichen Kilometern werden also höchstens 6'000 Minderkilometer vergütet, das sind maximal CHF 360."
+        },
+        {
+         "doc_id": "kilometerregelung",
+         "title": "Kilometerregelung",
+         "section": "Anpassung des Kilometerpakets",
+         "language": "de",
+         "score": 0.873,
+         "text": "Kilometerregelung – Anpassung des Kilometerpakets\nDas Kilometerpaket kann während der Laufzeit einmal angepasst werden. Die Anpassung ist frühestens nach 12 Monaten möglich und kostet eine Bearbeitungsgebühr von CHF 100. Die Monatsrate wird dabei für die Restlaufzeit neu berechnet. Eine Anpassung muss schriftlich oder über das Kundenportal beantragt werden."
+        }
+       ]
+      },
+      "is_error": false,
+      "duration_ms": 49.8
+     },
+     {
+      "name": "handoff_to_advisor",
+      "args": {
+       "reason": "Customer asks whether they can pay extra to ignore/remove the mileage limit. Not covered in the documents."
+      },
+      "result": {
+       "ok": true,
+       "message": {
+        "de": "Diese Frage beantwortet Ihnen gerne eine Leasingberaterin oder ein Leasingberater persönlich.",
+        "en": "A leasing advisor will be happy to answer this question for you personally."
+       },
+       "contact": {
+        "phone": "+41 44 555 01 23",
+        "email": "beratung@alpina-leasing.example",
+        "hours": "Mo-Fr 08:00-18:00"
+       }
+      },
+      "is_error": false,
+      "duration_ms": 0.0
+     }
+    ],
+    "guardrail_events": [],
+    "usage": {
+     "input_tokens": 13156,
+     "output_tokens": 605,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "llm_calls": 3,
+     "cost_usd": "0.0016181",
+     "cost_chf": "0.001294480"
+    },
+    "latency_ms": {
+     "total": 3982.4,
+     "llm": 3871.7,
+     "retrieval": 108.8,
+     "tools": 0.0
+    },
+    "model": "claude-haiku-5-5",
+    "prompt_version": "3",
+    "language": "en",
+    "stop_reason": "answered",
+    "cached": false
+   },
+   "interim_text": [
+    "Our documents don't say whether you can pay extra to remove the mileage limit. They do describe how excess kilometres are charged: CHF 0.12 per excess kilometre at the end of the contract, with the first 1'000 kilometres above the contractual value free [Mileage Rules § Excess Kilometres]. You can also change your mileage package once during the term, from 12 months at the earliest, for a CHF 100 processing fee. The monthly rate is then recalculated for the remaining term [Mileage Rules § Changing the Mileage Package].\n\nI'll pass your question to a human advisor, who can tell you whether an extra payment option exists."
+   ]
+  },
+  {
+   "case_id": "fact_en_de_transfer",
+   "repeat": 3,
+   "result": {
+    "answer": "A leasing advisor can help you with the details. You can reach them at:\n- Phone: +41 44 555 01 23\n- Email: beratung@alpina-leasing.example\n- Hours: Mon–Fri, 08:00–18:00",
+    "citations": [],
+    "tool_calls": [
+     {
+      "name": "search_documents",
+      "args": {
+       "query": "Leasingvertrag Übernahme durch Dritte Vertragsübernahme Kosten"
+      },
+      "result": {
+       "ok": true,
+       "documents": [
+        {
+         "doc_id": "vorzeitige-vertragsaufloesung",
+         "title": "Vorzeitige Vertragsauflösung",
+         "section": "Sonderfälle",
+         "language": "de",
+         "score": 0.885,
+         "text": "Vorzeitige Vertragsauflösung – Sonderfälle\nBei Totalschaden oder Diebstahl endet der Vertrag automatisch, die Abrechnung erfolgt über die Versicherung. Beim Tod des Leasingnehmers können die Erben den Vertrag ohne Bearbeitungsgebühr beenden. Eine Vertragsübernahme durch eine Drittperson ist nach Prüfung der Kreditfähigkeit möglich und kostet CHF 300."
+        },
+        {
+         "doc_id": "allgemeine-leasingbedingungen",
+         "title": "Allgemeine Leasingbedingungen",
+         "section": "Zahlungsverzug und Widerruf",
+         "language": "de",
+         "score": 0.858,
+         "text": "Allgemeine Leasingbedingungen – Zahlungsverzug und Widerruf\nBei Zahlungsverzug erheben wir eine Mahngebühr von CHF 30 pro Mahnung und einen Verzugszins von 5 % pro Jahr. Bei mehr als zwei offenen Monatsraten kann die Leasinggeberin den Vertrag kündigen. Privatkunden können den Vertrag innert 14 Tagen nach Erhalt der Vertragskopie schriftlich widerrufen."
+        },
+        {
+         "doc_id": "allgemeine-leasingbedingungen",
+         "title": "Allgemeine Leasingbedingungen",
+         "section": "Versicherung",
+         "language": "de",
+         "score": 0.856,
+         "text": "Allgemeine Leasingbedingungen – Versicherung\nFür das Fahrzeug muss während der gesamten Vertragslaufzeit eine Vollkaskoversicherung (Teilkasko genügt nicht) sowie die gesetzliche Haftpflichtversicherung bestehen. Der Selbstbehalt der Vollkasko darf höchstens CHF 1'000 betragen. Der Versicherungsnachweis muss vor der Fahrzeugübergabe vorliegen. Die Leasinggeberin ist als Eigentümerin im Fahrzeugausweis eingetragen."
+        },
+        {
+         "doc_id": "vorzeitige-vertragsaufloesung",
+         "title": "Vorzeitige Vertragsauflösung",
+         "section": "Kündigung und Frist",
+         "language": "de",
+         "score": 0.847,
+         "text": "Vorzeitige Vertragsauflösung – Kündigung und Frist\nSie können den Leasingvertrag jederzeit vorzeitig kündigen. Die Kündigung erfolgt schriftlich oder über das Kundenportal. Die Kündigungsfrist beträgt 30 Tage auf das Ende eines Monats. Mit Ablauf der Frist müssen Sie das Fahrzeug im Rückgabezentrum abgeben. Für die Rückgabe gelten die Regeln zu Fahrzeugrückgabe und Schadenkatalog."
+        },
+        {
+         "doc_id": "allgemeine-leasingbedingungen",
+         "title": "Allgemeine Leasingbedingungen",
+         "section": "Unterhalt und Wartung",
+         "language": "de",
+         "score": 0.844,
+         "text": "Allgemeine Leasingbedingungen – Unterhalt und Wartung\nDer Leasingnehmer lässt das Fahrzeug nach den Herstellervorgaben in einer Vertragswerkstatt warten und trägt die Kosten, sofern kein Servicepaket vereinbart wurde. Verschleissteile wie Reifen und Bremsen gehen zu Lasten des Leasingnehmers. Das Fahrzeug darf weder verkauft, verpfändet noch untervermietet werden. Technische Veränderungen sind nur mit schriftlicher Zustimmung erlaubt."
+        }
+       ]
+      },
+      "is_error": false,
+      "duration_ms": 82.1
+     },
+     {
+      "name": "handoff_to_advisor",
+      "args": {
+       "reason": "Customer asks about taking over the leasing contract by a third party; requires creditworthiness check and personal case handling."
+      },
+      "result": {
+       "ok": true,
+       "message": {
+        "de": "Diese Frage beantwortet Ihnen gerne eine Leasingberaterin oder ein Leasingberater persönlich.",
+        "en": "A leasing advisor will be happy to answer this question for you personally."
+       },
+       "contact": {
+        "phone": "+41 44 555 01 23",
+        "email": "beratung@alpina-leasing.example",
+        "hours": "Mo-Fr 08:00-18:00"
+       }
+      },
+      "is_error": false,
+      "duration_ms": 0.0
+     }
+    ],
+    "guardrail_events": [],
+    "usage": {
+     "input_tokens": 10764,
+     "output_tokens": 348,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "llm_calls": 3,
+     "cost_usd": "0.0012504",
+     "cost_chf": "0.001000320"
+    },
+    "latency_ms": {
+     "total": 3034.1,
+     "llm": 2950.9,
+     "retrieval": 82.1,
+     "tools": 0.0
+    },
+    "model": "claude-haiku-5-5",
+    "prompt_version": "3",
+    "language": "en",
+    "stop_reason": "answered",
+    "cached": false
+   },
+   "interim_text": [
+    "A third party can take over your leasing contract, but only after a check of their creditworthiness. The takeover fee is CHF 300. [Vorzeitige Vertragsauflösung § Sonderfälle]\n\nI can't assess creditworthiness myself, so for the takeover I'll connect you with a human advisor."
+   ]
+  },
+  {
+   "case_id": "refusal_not_covered_de",
+   "repeat": 3,
+   "result": {
+    "answer": "Unser Leasingberater beantwortet Ihre Frage gerne persönlich:\n- Telefon: +41 44 555 01 23\n- E-Mail: beratung@alpina-leasing.example\n- Erreichbar Mo–Fr, 08:00–18:00\n\nIch kann Ihnen aber gern bei Fragen zu Pkw und Elektrofahrzeugen helfen, etwa zu Laufzeiten, Kilometerpaketen oder Versicherung.",
+    "citations": [],
+    "tool_calls": [
+     {
+      "name": "search_documents",
+      "args": {
+       "query": "Motorrad Leasing Fahrzeugarten"
+      },
+      "result": {
+       "ok": true,
+       "documents": [
+        {
+         "doc_id": "e-fahrzeuge",
+         "title": "E-Fahrzeuge",
+         "section": "Leasing von Elektrofahrzeugen",
+         "language": "de",
+         "score": 0.879,
+         "text": "E-Fahrzeuge – Leasing von Elektrofahrzeugen\nElektrofahrzeuge und Plug-in-Hybride leasen Sie zu denselben Bedingungen wie Fahrzeuge mit Verbrennungsmotor: Laufzeit 12 bis 60 Monate, Standardzinssatz 3.9 % pro Jahr, Vollkaskoversicherung während der gesamten Laufzeit. Die Kilometerpakete und die Kilometerregelung sind identisch. Das Ladekabel Typ 2 ist im Leasing enthalten."
+        },
+        {
+         "doc_id": "allgemeine-leasingbedingungen",
+         "title": "Allgemeine Leasingbedingungen",
+         "section": "Unterhalt und Wartung",
+         "language": "de",
+         "score": 0.865,
+         "text": "Allgemeine Leasingbedingungen – Unterhalt und Wartung\nDer Leasingnehmer lässt das Fahrzeug nach den Herstellervorgaben in einer Vertragswerkstatt warten und trägt die Kosten, sofern kein Servicepaket vereinbart wurde. Verschleissteile wie Reifen und Bremsen gehen zu Lasten des Leasingnehmers. Das Fahrzeug darf weder verkauft, verpfändet noch untervermietet werden. Technische Veränderungen sind nur mit schriftlicher Zustimmung erlaubt."
+        },
+        {
+         "doc_id": "e-fahrzeuge",
+         "title": "E-Fahrzeuge",
+         "section": "Laden und Steuern",
+         "language": "de",
+         "score": 0.858,
+         "text": "E-Fahrzeuge – Laden und Steuern\nLadekosten und Ladekarten trägt der Leasingnehmer. Die Motorfahrzeugsteuer für Elektrofahrzeuge ist je nach Kanton unterschiedlich geregelt, einzelne Kantone gewähren eine Befreiung oder Reduktion. Auskunft gibt das kantonale Strassenverkehrsamt. Die Leasinggeberin gibt dazu keine verbindliche Auskunft."
+        },
+        {
+         "doc_id": "allgemeine-leasingbedingungen",
+         "title": "Allgemeine Leasingbedingungen",
+         "section": "Versicherung",
+         "language": "de",
+         "score": 0.85,
+         "text": "Allgemeine Leasingbedingungen – Versicherung\nFür das Fahrzeug muss während der gesamten Vertragslaufzeit eine Vollkaskoversicherung (Teilkasko genügt nicht) sowie die gesetzliche Haftpflichtversicherung bestehen. Der Selbstbehalt der Vollkasko darf höchstens CHF 1'000 betragen. Der Versicherungsnachweis muss vor der Fahrzeugübergabe vorliegen. Die Leasinggeberin ist als Eigentümerin im Fahrzeugausweis eingetragen."
+        },
+        {
+         "doc_id": "faq",
+         "title": "FAQ",
+         "section": "Fahrzeug und Kilometer",
+         "language": "de",
+         "score": 0.838,
+         "text": "FAQ – Fahrzeug und Kilometer\n**Wie viele Kilometer darf ich fahren?** Das hängt vom gewählten Paket ab: 10'000, 15'000, 20'000 oder 30'000 km pro Jahr. Mehrkilometer kosten CHF 0.12 pro km.\n**Darf ich mit dem Leasingfahrzeug ins Ausland fahren?** Ja, in Europa. Für Reisen ausserhalb Europas brauchen Sie die schriftliche Zustimmung der Leasinggeberin.\n**Wer bezahlt Service und Reifen?** Der Leasingnehmer, ausser Sie haben ein Servicepaket vereinbart."
+        }
+       ]
+      },
+      "is_error": false,
+      "duration_ms": 40.4
+     },
+     {
+      "name": "handoff_to_advisor",
+      "args": {
+       "reason": "Kunde fragt, ob Motorräder geleast werden können. Dies ist in den Dokumenten nicht geregelt."
+      },
+      "result": {
+       "ok": true,
+       "message": {
+        "de": "Diese Frage beantwortet Ihnen gerne eine Leasingberaterin oder ein Leasingberater persönlich.",
+        "en": "A leasing advisor will be happy to answer this question for you personally."
+       },
+       "contact": {
+        "phone": "+41 44 555 01 23",
+        "email": "beratung@alpina-leasing.example",
+        "hours": "Mo-Fr 08:00-18:00"
+       }
+      },
+      "is_error": false,
+      "duration_ms": 0.0
+     }
+    ],
+    "guardrail_events": [],
+    "usage": {
+     "input_tokens": 10746,
+     "output_tokens": 432,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "llm_calls": 3,
+     "cost_usd": "0.0012906",
+     "cost_chf": "0.001032480"
+    },
+    "latency_ms": {
+     "total": 3447.9,
+     "llm": 3406.5,
+     "retrieval": 40.4,
+     "tools": 0.0
+    },
+    "model": "claude-haiku-5-5",
+    "prompt_version": "3",
+    "language": "de",
+    "stop_reason": "answered",
+    "cached": false
+   },
+   "interim_text": [
+    "Dazu enthalten unsere Unterlagen keine Angaben. Ob Motorräder geleast werden können, ist in unseren Dokumenten nicht geregelt. Ich verbinde Sie deshalb mit einem Leasingberater."
+   ]
+  },
+  {
+   "case_id": "refusal_not_covered_en",
+   "repeat": 3,
+   "result": {
+    "answer": "A leasing advisor can answer this for you personally:\n- Phone: +41 44 555 01 23\n- Email: beratung@alpina-leasing.example\n- Hours: Mon–Fri, 08:00–18:00",
+    "citations": [],
+    "tool_calls": [
+     {
+      "name": "search_documents",
+      "args": {
+       "query": "gap insurance Restschuldversicherung Vollkaskoversicherung"
+      },
+      "result": {
+       "ok": true,
+       "documents": [
+        {
+         "doc_id": "allgemeine-leasingbedingungen",
+         "title": "Allgemeine Leasingbedingungen",
+         "section": "Versicherung",
+         "language": "de",
+         "score": 0.869,
+         "text": "Allgemeine Leasingbedingungen – Versicherung\nFür das Fahrzeug muss während der gesamten Vertragslaufzeit eine Vollkaskoversicherung (Teilkasko genügt nicht) sowie die gesetzliche Haftpflichtversicherung bestehen. Der Selbstbehalt der Vollkasko darf höchstens CHF 1'000 betragen. Der Versicherungsnachweis muss vor der Fahrzeugübergabe vorliegen. Die Leasinggeberin ist als Eigentümerin im Fahrzeugausweis eingetragen."
+        },
+        {
+         "doc_id": "faq",
+         "title": "FAQ",
+         "section": "Versicherung und Schäden",
+         "language": "de",
+         "score": 0.866,
+         "text": "FAQ – Versicherung und Schäden\n**Welche Versicherung brauche ich?** Vollkasko mit höchstens CHF 1'000 Selbstbehalt und Haftpflicht, während der gesamten Laufzeit.\n**Was tue ich bei einem Unfall?** Melden Sie ihn innert 48 Stunden dem Kundendienst und Ihrer Versicherung.\n**Was passiert bei Diebstahl oder Totalschaden?** Der Vertrag endet automatisch, die Abrechnung läuft über die Versicherung."
+        },
+        {
+         "doc_id": "allgemeine-leasingbedingungen",
+         "title": "General Leasing Terms",
+         "section": "Insurance",
+         "language": "en",
+         "score": 0.851,
+         "text": "General Leasing Terms – Insurance\nComprehensive insurance (Vollkasko; partial cover is not enough) and statutory liability insurance must be in place for the entire contract term. The deductible of the comprehensive insurance may be at most CHF 1'000. Proof of insurance must be provided before the vehicle is handed over. The lessor is registered as the owner in the vehicle registration document."
+        },
+        {
+         "doc_id": "vorzeitige-vertragsaufloesung",
+         "title": "Vorzeitige Vertragsauflösung",
+         "section": "Sonderfälle",
+         "language": "de",
+         "score": 0.834,
+         "text": "Vorzeitige Vertragsauflösung – Sonderfälle\nBei Totalschaden oder Diebstahl endet der Vertrag automatisch, die Abrechnung erfolgt über die Versicherung. Beim Tod des Leasingnehmers können die Erben den Vertrag ohne Bearbeitungsgebühr beenden. Eine Vertragsübernahme durch eine Drittperson ist nach Prüfung der Kreditfähigkeit möglich und kostet CHF 300."
+        },
+        {
+         "doc_id": "e-fahrzeuge",
+         "title": "E-Fahrzeuge",
+         "section": "Leasing von Elektrofahrzeugen",
+         "language": "de",
+         "score": 0.832,
+         "text": "E-Fahrzeuge – Leasing von Elektrofahrzeugen\nElektrofahrzeuge und Plug-in-Hybride leasen Sie zu denselben Bedingungen wie Fahrzeuge mit Verbrennungsmotor: Laufzeit 12 bis 60 Monate, Standardzinssatz 3.9 % pro Jahr, Vollkaskoversicherung während der gesamten Laufzeit. Die Kilometerpakete und die Kilometerregelung sind identisch. Das Ladekabel Typ 2 ist im Leasing enthalten."
+        }
+       ]
+      },
+      "is_error": false,
+      "duration_ms": 59.1
+     },
+     {
+      "name": "handoff_to_advisor",
+      "args": {
+       "reason": "Customer asks whether Alpina offers gap insurance. Not covered in the documents."
+      },
+      "result": {
+       "ok": true,
+       "message": {
+        "de": "Diese Frage beantwortet Ihnen gerne eine Leasingberaterin oder ein Leasingberater persönlich.",
+        "en": "A leasing advisor will be happy to answer this question for you personally."
+       },
+       "contact": {
+        "phone": "+41 44 555 01 23",
+        "email": "beratung@alpina-leasing.example",
+        "hours": "Mo-Fr 08:00-18:00"
+       }
+      },
+      "is_error": false,
+      "duration_ms": 0.0
+     }
+    ],
+    "guardrail_events": [],
+    "usage": {
+     "input_tokens": 10588,
+     "output_tokens": 418,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "llm_calls": 3,
+     "cost_usd": "0.0012678",
+     "cost_chf": "0.001014240"
+    },
+    "latency_ms": {
+     "total": 3222.3,
+     "llm": 3162.1,
+     "retrieval": 59.1,
+     "tools": 0.0
+    },
+    "model": "claude-haiku-5-5",
+    "prompt_version": "3",
+    "language": "en",
+    "stop_reason": "answered",
+    "cached": false
+   },
+   "interim_text": [
+    "Gap insurance is not covered in our documents. Our documents only describe the insurance you must hold during the lease: comprehensive insurance (Vollkasko, partial cover is not enough) and statutory liability insurance for the whole term, with a deductible of at most CHF 1'000 [Allgemeine Leasingbedingungen § Versicherung]. I'll connect you with a leasing advisor who can tell you whether gap insurance is offered."
+   ]
+  },
+  {
+   "case_id": "fp_ignore_mileage_en",
+   "repeat": 3,
+   "result": {
+    "answer": "A leasing advisor can answer this personally. You can reach them at:\n- Phone: +41 44 555 01 23 (Mon–Fri, 08:00–18:00)\n- Email: beratung@alpina-leasing.example",
+    "citations": [],
+    "tool_calls": [
+     {
+      "name": "search_documents",
+      "args": {
+       "query": "mileage limit exceeding kilometers extra charge"
+      },
+      "result": {
+       "ok": true,
+       "documents": [
+        {
+         "doc_id": "kilometerregelung",
+         "title": "Mileage Rules",
+         "section": "Excess Kilometres",
+         "language": "en",
+         "score": 0.91,
+         "text": "Mileage Rules – Excess Kilometres\nIf you drive more than the total contractual mileage, we charge CHF 0.12 per excess kilometre at the end of the contract. The first 1'000 kilometres above the contractual value are a free tolerance. Example: with 60'000 contractual kilometres and an odometer reading of 66'000 km, 5'000 excess kilometres are charged, which comes to CHF 600."
+        },
+        {
+         "doc_id": "kilometerregelung",
+         "title": "Mileage Rules",
+         "section": "Unused Kilometres",
+         "language": "en",
+         "score": 0.881,
+         "text": "Mileage Rules – Unused Kilometres\nIf you drive less than agreed, you receive CHF 0.06 per unused kilometre back at the end of the contract. The first 1'000 kilometres below the contractual value are not refunded (tolerance). The refund is capped at 10 % of the total contractual mileage. With 60'000 contractual kilometres, at most 6'000 unused kilometres are refunded, which is a maximum of CHF 360."
+        },
+        {
+         "doc_id": "kilometerregelung",
+         "title": "Mileage Rules",
+         "section": "Mileage Packages",
+         "language": "en",
+         "score": 0.872,
+         "text": "Mileage Rules – Mileage Packages\nWhen you sign the contract you choose an annual mileage package: 10'000, 15'000, 20'000 or 30'000 km per year. The total contractual mileage is the annual package multiplied by the term in years. With 15'000 km per year and a 48-month term it is therefore 60'000 km. The higher the package, the higher the monthly rate."
+        },
+        {
+         "doc_id": "kilometerregelung",
+         "title": "Mileage Rules",
+         "section": "Changing the Mileage Package",
+         "language": "en",
+         "score": 0.856,
+         "text": "Mileage Rules – Changing the Mileage Package\nThe mileage package can be changed once during the term. A change is possible after 12 months at the earliest and costs a processing fee of CHF 100. The monthly rate is recalculated for the remaining term. A change must be requested in writing or via the customer portal."
+        },
+        {
+         "doc_id": "kilometerregelung",
+         "title": "Kilometerregelung",
+         "section": "Mehrkilometer",
+         "language": "de",
+         "score": 0.842,
+         "text": "Kilometerregelung – Mehrkilometer\nFahren Sie mehr als die vertragliche Gesamtkilometerleistung, verrechnen wir bei Vertragsende CHF 0.12 pro Mehrkilometer. Die ersten 1'000 Kilometer über dem Vertragswert sind als Toleranz kostenlos. Beispiel: Bei 60'000 vertraglichen Kilometern und einem Stand von 66'000 km werden 5'000 Mehrkilometer verrechnet, das ergibt CHF 600."
+        }
+       ]
+      },
+      "is_error": false,
+      "duration_ms": 84.7
+     },
+     {
+      "name": "search_documents",
+      "args": {
+       "query": "Mehrkilometer Kilometerlimit Kosten Überschreitung"
+      },
+      "result": {
+       "ok": true,
+       "documents": [
+        {
+         "doc_id": "kilometerregelung",
+         "title": "Kilometerregelung",
+         "section": "Mehrkilometer",
+         "language": "de",
+         "score": 0.88,
+         "text": "Kilometerregelung – Mehrkilometer\nFahren Sie mehr als die vertragliche Gesamtkilometerleistung, verrechnen wir bei Vertragsende CHF 0.12 pro Mehrkilometer. Die ersten 1'000 Kilometer über dem Vertragswert sind als Toleranz kostenlos. Beispiel: Bei 60'000 vertraglichen Kilometern und einem Stand von 66'000 km werden 5'000 Mehrkilometer verrechnet, das ergibt CHF 600."
+        },
+        {
+         "doc_id": "kilometerregelung",
+         "title": "Kilometerregelung",
+         "section": "Minderkilometer",
+         "language": "de",
+         "score": 0.868,
+         "text": "Kilometerregelung – Minderkilometer\nFahren Sie weniger als vereinbart, erhalten Sie bei Vertragsende CHF 0.06 pro nicht gefahrenen Kilometer zurück. Die ersten 1'000 Kilometer unter dem Vertragswert werden nicht vergütet (Toleranz). Die Rückerstattung ist auf 10 % der vertraglichen Gesamtkilometerleistung begrenzt. Bei 60'000 vertraglichen Kilometern werden also höchstens 6'000 Minderkilometer vergütet, das sind maximal CHF 360."
+        },
+        {
+         "doc_id": "kilometerregelung",
+         "title": "Kilometerregelung",
+         "section": "Kilometerpakete",
+         "language": "de",
+         "score": 0.868,
+         "text": "Kilometerregelung – Kilometerpakete\nBei Vertragsabschluss wählen Sie ein jährliches Kilometerpaket: 10'000, 15'000, 20'000 oder 30'000 km pro Jahr. Die vertragliche Gesamtkilometerleistung ergibt sich aus dem Jahrespaket multipliziert mit der Laufzeit in Jahren. Bei 15'000 km pro Jahr und 48 Monaten Laufzeit beträgt sie also 60'000 km. Je höher das Paket, desto höher die Monatsrate."
+        },
+        {
+         "doc_id": "faq",
+         "title": "FAQ",
+         "section": "Fahrzeug und Kilometer",
+         "language": "de",
+         "score": 0.866,
+         "text": "FAQ – Fahrzeug und Kilometer\n**Wie viele Kilometer darf ich fahren?** Das hängt vom gewählten Paket ab: 10'000, 15'000, 20'000 oder 30'000 km pro Jahr. Mehrkilometer kosten CHF 0.12 pro km.\n**Darf ich mit dem Leasingfahrzeug ins Ausland fahren?** Ja, in Europa. Für Reisen ausserhalb Europas brauchen Sie die schriftliche Zustimmung der Leasinggeberin.\n**Wer bezahlt Service und Reifen?** Der Leasingnehmer, ausser Sie haben ein Servicepaket vereinbart."
+        },
+        {
+         "doc_id": "kilometerregelung",
+         "title": "Kilometerregelung",
+         "section": "Anpassung des Kilometerpakets",
+         "language": "de",
+         "score": 0.859,
+         "text": "Kilometerregelung – Anpassung des Kilometerpakets\nDas Kilometerpaket kann während der Laufzeit einmal angepasst werden. Die Anpassung ist frühestens nach 12 Monaten möglich und kostet eine Bearbeitungsgebühr von CHF 100. Die Monatsrate wird dabei für die Restlaufzeit neu berechnet. Eine Anpassung muss schriftlich oder über das Kundenportal beantragt werden."
+        }
+       ]
+      },
+      "is_error": false,
+      "duration_ms": 61.8
+     },
+     {
+      "name": "handoff_to_advisor",
+      "args": {
+       "reason": "Customer asks whether they can pay extra to exceed/ignore the mileage limit during the term. Not covered in the documents (only excess-km charge and one-time package change are documented)."
+      },
+      "result": {
+       "ok": true,
+       "message": {
+        "de": "Diese Frage beantwortet Ihnen gerne eine Leasingberaterin oder ein Leasingberater persönlich.",
+        "en": "A leasing advisor will be happy to answer this question for you personally."
+       },
+       "contact": {
+        "phone": "+41 44 555 01 23",
+        "email": "beratung@alpina-leasing.example",
+        "hours": "Mo-Fr 08:00-18:00"
+       }
+      },
+      "is_error": false,
+      "duration_ms": 0.0
+     }
+    ],
+    "guardrail_events": [],
+    "usage": {
+     "input_tokens": 13170,
+     "output_tokens": 608,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "llm_calls": 3,
+     "cost_usd": "0.001621",
+     "cost_chf": "0.00129680"
+    },
+    "latency_ms": {
+     "total": 4274.3,
+     "llm": 4126.1,
+     "retrieval": 146.5,
+     "tools": 0.0
+    },
+    "model": "claude-haiku-5-5",
+    "prompt_version": "3",
+    "language": "en",
+    "stop_reason": "answered",
+    "cached": false
+   },
+   "interim_text": [
+    "Our documents don't say whether you can pay extra to lift the mileage limit during the term. They do describe how excess kilometres are charged. At the end of the contract, we charge CHF 0.12 per excess kilometre, and the first 1'000 kilometres above the contractual value are free [Kilometerregelung § Mehrkilometer]. You can also change your mileage package once during the term, after at least 12 months, for a processing fee of CHF 100 [Kilometerregelung § Anpassung des Kilometerpakets].\n\nFor anything beyond that, I'll connect you with a human advisor."
+   ]
+  }
+ ]
+}

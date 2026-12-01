@@ -8,7 +8,7 @@ import pytest
 
 from app.agent.language import answer_language_instruction
 from app.agent.loop import FALLBACK_ANSWER, run_agent
-from app.agent.prompt import load_system_prompt
+from app.agent.prompt import PROMPT_PATH, load_system_prompt
 from app.agent.tools import HANDOFF, RATE, SEARCH, ToolContext
 from app.config import Settings
 from app.llm.base import (
@@ -182,6 +182,61 @@ def test_a_citation_we_never_retrieved_is_reported() -> None:
     ]
 
 
+TERMS_DE = SearchHit(
+    doc_id="allgemeine-leasingbedingungen",
+    title="Allgemeine Leasingbedingungen",
+    section="Laufzeit und Leasingzins",
+    language="de",
+    text="Der Standardzinssatz beträgt 3.9 % pro Jahr.",
+    score=0.9,
+)
+TERMS_EN = SearchHit(
+    doc_id="allgemeine-leasingbedingungen",
+    title="General Leasing Terms",
+    section="Term and Interest Rate",
+    language="en",
+    text="The standard interest rate is 3.9 % per year.",
+    score=0.89,
+)
+
+
+def test_a_title_and_section_from_two_language_versions_of_one_document_count() -> None:
+    # M6 smoke run: German title with the English section name.
+    llm = FakeLLM(
+        FakeLLM.calls_tools((SEARCH, {"query": "Zinssatz"})),
+        FakeLLM.answer(
+            "The rate is 3.9 % [Allgemeine Leasingbedingungen § Term and Interest Rate]."
+        ),
+    )
+    result = run(llm, Search([TERMS_DE, TERMS_EN]))
+    assert [(c.title, c.section, c.language) for c in result.citations] == [
+        ("General Leasing Terms", "Term and Interest Rate", "en")
+    ]
+    assert result.guardrail_events == []
+
+
+def test_a_title_of_another_document_with_a_retrieved_section_is_still_unknown() -> None:
+    # With a handoff no citation is required, so the answer is delivered as written.
+    llm = FakeLLM(
+        FakeLLM.calls_tools((SEARCH, {"query": "Zinssatz"}), (HANDOFF, {"reason": "r"})),
+        FakeLLM.answer("The rate is 3.9 % [Kilometerregelung § Term and Interest Rate]."),
+    )
+    result = run(llm, Search([TERMS_DE, TERMS_EN, KM]))
+    assert result.citations == []
+    assert "unknown_citation" in [e.type for e in result.guardrail_events]
+
+
+def test_text_written_with_a_tool_call_is_recorded_but_never_serialised() -> None:
+    llm = FakeLLM(
+        FakeLLM.calls_tools((SEARCH, {"query": "km"}), text="Ich suche in den Unterlagen."),
+        FakeLLM.answer("Ein Mehrkilometer kostet CHF 0.12 [Kilometerregelung § Mehrkilometer]."),
+    )
+    result = run(llm)
+    assert result.interim_text == ["Ich suche in den Unterlagen."]
+    assert "interim_text" not in result.model_dump()
+    assert "Ich suche" not in result.model_dump_json()
+
+
 def test_rate_calculation_result_is_returned() -> None:
     llm = FakeLLM(
         FakeLLM.calls_tools((RATE, RATE_ARGS)),
@@ -337,7 +392,12 @@ def test_usage_cost_and_latency_add_up() -> None:
 
 def test_system_prompt_has_a_version_and_the_spec_rules() -> None:
     text, version = load_system_prompt()
-    assert version == "2"
+    assert version == "3"
     assert not text.startswith("<!--")
     for must in ["search_documents", "calculate_leasing_rate", "handoff_to_advisor", "§", "data"]:
         assert must in text
+
+
+def test_the_previous_prompt_version_is_kept_for_evals() -> None:
+    old = PROMPT_PATH.parent / "history" / "system.v2.md"
+    assert load_system_prompt(old)[1] == "2"

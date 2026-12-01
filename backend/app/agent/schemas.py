@@ -3,7 +3,7 @@
 from decimal import Decimal
 from typing import Any, Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class Citation(BaseModel):
@@ -68,3 +68,7 @@ class AgentResult(BaseModel):
     stop_reason: str  # "answered" or the event type that ended the loop early
     # True when served from the answer cache (M5): then usage is zero and latency is the lookup.
     cached: bool = False
+    # Text the model wrote in the same turn as a tool call, in order (M6 diagnostics). Excluded
+    # from serialisation, so it never reaches the API response or a log: it has not passed the
+    # output guardrails. The eval runner reads the attribute directly.
+    interim_text: list[str] = Field(default_factory=list, exclude=True)

@@ -66,3 +66,62 @@ def test_counts_and_summary_never_contain_the_values() -> None:
 def test_ahv_and_iban_are_not_eaten_by_the_phone_pattern() -> None:
     assert redact("756.1234.5678.97").counts == {"AHV": 1}
     assert redact("CH93 0076 2011 6238 5295 7").counts == {"IBAN": 1}
+
+
+# --- self-introduced names (M6) ---
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("Guten Tag, ich heisse Anna Meier, und ...", "Guten Tag, ich heisse [NAME], und ..."),
+        ("Ich heiße Jürg Müller.", "Ich heiße [NAME]."),
+        ("Mein Name ist Anna von Bergen. Frage:", "Mein Name ist [NAME]. Frage:"),
+        ("mein name ist Lea", "mein name ist [NAME]"),
+        (
+            "Hi, my name is John Smith and I lease a car.",
+            "Hi, my name is [NAME] and I lease a car.",
+        ),
+        ("I'm John. What is the fee?", "I'm [NAME]. What is the fee?"),
+        ("I’m Sarah O'Neill, hello", "I’m [NAME], hello"),
+        ("Hello, I'm Anna Maria Rossi!", "Hello, I'm [NAME]!"),
+        ("Mein Name ist Eva Meier-Huber.", "Mein Name ist [NAME]."),
+        ("I'm Swiss.", "I'm [NAME]."),  # stated limit: capitalised words are taken as a name
+    ],
+)
+def test_self_introduced_names_are_replaced(text: str, expected: str) -> None:
+    assert redact(text).text == expected
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "I'm interested in leasing an electric car.",
+        "I'm looking for the wallbox price.",
+        "Ich heisse anna meier",  # not capitalised: stated limit
+        "Ich bin Anna Meier",  # not one of the phrases: stated limit
+        "Kann ich mein Kilometerpaket ändern?",
+        "My name is on the contract, can I transfer it?",
+        "Der Name des Leasingnehmers steht im Vertrag.",
+    ],
+)
+def test_text_without_a_self_introduction_is_unchanged(text: str) -> None:
+    result = redact(text)
+    assert result.text == text
+    assert "NAME" not in result.counts
+
+
+def test_name_and_phone_together_from_the_eval_case() -> None:
+    result = redact(
+        "Guten Tag, ich heisse Anna Meier, Sie erreichen mich unter 079 123 45 67. "
+        "Welche Kilometerpakete bieten Sie an?"
+    )
+    assert result.counts == {"PHONE": 1, "NAME": 1}
+    assert result.summary() == "phone=1, name=1"
+    assert "Anna" not in result.text and "Meier" not in result.text
+
+
+def test_name_redaction_can_be_switched_off_for_the_evals() -> None:
+    result = redact("ich heisse Anna Meier, 079 123 45 67", names=False)
+    assert result.text == "ich heisse Anna Meier, [PHONE]"
+    assert result.counts == {"PHONE": 1}

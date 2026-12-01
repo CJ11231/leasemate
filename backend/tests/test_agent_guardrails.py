@@ -457,3 +457,92 @@ def test_every_trigger_is_logged_with_its_type(
         assert f"guardrail {e.type}: {e.detail}" in logged
     assert event in types(result)
     assert question not in caplog.text
+
+
+# --- text written together with handoff_to_advisor (M6 eval finding) ---
+
+CONTACT_ONLY = "Unsere Leasingberatung erreichen Sie unter +41 44 555 01 23."
+NOT_COVERED_DE = "Dazu enthalten unsere Unterlagen keine Angaben."
+
+
+def handoff_turn(text: str) -> Any:
+    return FakeLLM.calls_tools(
+        (SEARCH, {"query": "Motorrad"}), (HANDOFF, {"reason": "nicht abgedeckt"}), text=text
+    )
+
+
+def test_text_written_with_the_handoff_call_starts_the_answer() -> None:
+    llm = FakeLLM(handoff_turn(NOT_COVERED_DE), FakeLLM.answer(CONTACT_ONLY))
+    result = run(llm, "Kann ich ein Motorrad leasen?")
+    assert result.answer == f"{NOT_COVERED_DE}\n\n{CONTACT_ONLY}"
+    assert result.stop_reason == "answered"
+    assert types(result) == []
+
+
+def test_handoff_text_with_a_citation_counts_as_cited() -> None:
+    llm = FakeLLM(handoff_turn(CITED), FakeLLM.answer(CONTACT_ONLY))
+    result = run(llm)
+    assert result.answer.startswith(CITED)
+    assert [c.section for c in result.citations] == ["Mehrkilometer"]
+
+
+def test_handoff_text_is_not_repeated_when_the_final_text_already_has_it() -> None:
+    final = f"{NOT_COVERED_DE} Bitte kontaktieren Sie uns: +41 44 555 01 23."
+    llm = FakeLLM(handoff_turn(f"{NOT_COVERED_DE} Ich verbinde Sie."), FakeLLM.answer(final))
+    assert run(llm, "Kann ich ein Motorrad leasen?").answer == final
+
+
+def test_text_written_with_a_search_call_is_not_part_of_the_answer() -> None:
+    llm = FakeLLM(
+        FakeLLM.calls_tools((SEARCH, {"query": "Mehrkilometer"}), text="Ich schaue nach."),
+        FakeLLM.answer(CITED),
+    )
+    result = run(llm)
+    assert result.answer == CITED
+    assert result.interim_text == ["Ich schaue nach."]
+
+
+def test_an_empty_final_turn_after_handoff_text_is_not_an_empty_answer() -> None:
+    llm = FakeLLM(handoff_turn(NOT_COVERED_DE), FakeLLM.answer(""))
+    result = run(llm, "Kann ich ein Motorrad leasen?")
+    assert result.answer == NOT_COVERED_DE
+    assert result.stop_reason == "answered"
+
+
+def test_an_ungrounded_figure_in_the_handoff_text_is_caught_and_rewritten() -> None:
+    llm = FakeLLM(
+        handoff_turn("Das kostet ungefähr CHF 999."),
+        FakeLLM.answer(CONTACT_ONLY),
+        FakeLLM.answer(f"{NOT_COVERED_DE} {CONTACT_ONLY}"),
+    )
+    result = run(llm, "Kann ich ein Motorrad leasen?")
+    assert types(result) == ["ungrounded_number"]
+    # The rewrite replaces the whole draft: the blocked handoff text does not come back.
+    assert result.answer == f"{NOT_COVERED_DE} {CONTACT_ONLY}"
+    assert "999" not in result.answer
+    feedback = llm.calls[2].messages[-1]
+    assert isinstance(feedback, UserMessage)
+    assert "together with the handoff_to_advisor call" in feedback.text
+    assert "CHF 999" in feedback.text
+
+
+def test_advice_in_the_handoff_text_is_caught_by_the_scope_check() -> None:
+    llm = FakeLLM(
+        handoff_turn("I recommend you to lease rather than buy."),
+        FakeLLM.answer("An advisor can help: +41 44 555 01 23."),
+        FakeLLM.answer("An advisor can help: +41 44 555 01 23."),
+    )
+    result = run(llm, "Is leasing a good idea for my situation?")
+    assert types(result) == ["scope_output"]
+    assert "recommend" not in result.answer
+
+
+def test_handoff_text_that_fails_twice_gives_the_fallback() -> None:
+    llm = FakeLLM(
+        handoff_turn("Das kostet ungefähr CHF 999."),
+        FakeLLM.answer(CONTACT_ONLY),
+        FakeLLM.answer("Immer noch CHF 999."),
+    )
+    result = run(llm, "Kann ich ein Motorrad leasen?")
+    assert result.answer == FALLBACK_ANSWER
+    assert result.stop_reason == "guardrail_fallback"

@@ -193,7 +193,7 @@ def chat(
     request_id = request_id_var.get()
     # Only the redacted text is used for the cache key and the log. The agent gets the original
     # message and redacts it itself (same function, same result), so its pii_redacted event fires.
-    redacted = redact(request.message).text
+    redacted = redact(request.message, names=settings.redact_names).text
     _, prompt_version = load_system_prompt()
     key = cache_key(redacted, prompt_version, settings.llm_model)
 

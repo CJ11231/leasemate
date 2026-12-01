@@ -1,6 +1,6 @@
 PY = backend/.venv/bin
 
-.PHONY: setup up down lint typecheck test test-model ingest search chat audit frontend check
+.PHONY: setup up down lint typecheck test test-model ingest search chat eval eval-retrieval eval-report audit frontend check
 
 setup:
 	python3 -m venv backend/.venv
@@ -39,6 +39,33 @@ search:
 # make chat q="Was kostet ein Mehrkilometer?"
 chat:
 	docker compose run --rm api python -m app.chat_cli "$(q)"
+
+# Evals (M6). Run in the api container, like production, with the repo's evals/ folder mounted.
+# The commit is passed in (the image has no .git); "-dirty" marks uncommitted changes.
+GIT_COMMIT = $(shell git rev-parse --short HEAD)$(shell git diff --quiet HEAD -- || echo -dirty)
+EVAL_RUN = docker compose run --rm --build -v "$(CURDIR)/evals:/srv/evals" \
+	-e EVALS_DIR=/srv/evals -e GIT_COMMIT=$(GIT_COMMIT) $(EVAL_ENV) api
+
+# Real LLM, costs money (see evals/report.md for measured costs). Options via args, e.g.
+# make eval args="--repeats 3 --max-usd 0.25"   or   args="--only fact_de_mehrkilometer"
+# Extra settings for the run: EVAL_ENV="-e REDACT_NAMES=false"
+eval:
+	$(EVAL_RUN) python -m app.evals.run $(args)
+
+# Retrieval only: the case questions as search queries, top 5. No LLM, free.
+eval-retrieval:
+	$(EVAL_RUN) python -m app.evals.run --retrieval-only $(args)
+
+# Rewrite evals/report.md from saved runs (no API calls). Defaults: the M6 comparison.
+REPORT_RUNS ?= evals/runs/20261201T171136Z_agent_p2_vector_82b5c70-dirty.json \
+	evals/runs/20261201T173221Z_agent_p3_vector_82b5c70-dirty.json \
+	evals/runs/20261201T174604Z_agent_p3_vector_82b5c70-dirty.json \
+	evals/runs/20261201T175301Z_agent_p3_vector_82b5c70-dirty.json \
+	evals/runs/20261201T170554Z_retrieval_vector_82b5c70-dirty.json
+REPORT_LABELS ?= v2,v3,v3 + loop fix,v3 + loop fix + name redaction
+eval-report:
+	cd backend && .venv/bin/python -m app.evals.report $(addprefix ../,$(REPORT_RUNS)) \
+		--labels "$(REPORT_LABELS)" --notes ../evals/notes.md
 
 audit:
 	cd backend && .venv/bin/pip-audit

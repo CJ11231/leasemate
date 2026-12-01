@@ -58,6 +58,9 @@ class Settings(BaseSettings):
     # Below this top-1 cosine score a search counts as "nothing relevant". Tuned on real e5 scores
     # (README "Guardrails"): valid DE/EN queries scored >= 0.80, clearly unrelated ones 0.70-0.77.
     retrieval_min_score: float = 0.77
+    # Redact names the customer introduces themselves with ("ich heisse ..."), M6. Leave on; the
+    # switch exists to measure its effect in the evals.
+    redact_names: bool = True
 
     # Cost and stability (M5).
     # Anthropic bills in USD; CHF is derived with this fixed, configured rate (not a live one).

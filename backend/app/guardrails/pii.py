@@ -8,10 +8,16 @@ What is found (in this order, so a later pattern cannot eat part of an earlier m
 - Email addresses.
 - Swiss phone numbers: +41 / 0041 / 0, then 9 digits, optionally separated by spaces, dots,
   dashes or slashes, e.g. "+41 44 555 01 23", "079 123 45 67".
+- Names the customer introduces themselves with (M6): "ich heisse / ich heiße …", "mein Name
+  ist …", "my name is …", "I'm …", followed by one to three capitalised words, optionally
+  with a particle ("Anna von Bergen"). Only the name is replaced: "ich heisse [NAME]". The eval
+  showed the model greeting with "Frau Meier" even when the prompt said not to.
 
 Limits: no checksum validation (when in doubt we redact; a false redaction only costs a little
-context). Foreign IBANs and phone numbers, postal addresses, names and dates of birth are not
-detected. Numbers written in words or split by unusual characters get through.
+context, e.g. "I'm Swiss" becomes "I'm [NAME]"). Foreign IBANs and phone numbers, postal
+addresses and dates of birth are not detected. Names are only found after those phrases and when
+capitalised: a signature ("Gruss, Anna Meier"), "ich bin Anna" or "ich heisse anna meier" get
+through. Numbers written in words or split by unusual characters get through.
 """
 
 import re
@@ -28,6 +34,15 @@ _PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ),
 ]
 
+# The introduction phrase is case-insensitive; the name itself must be capitalised (that is what
+# separates "I'm Anna" from "I'm interested"). Only the "name" group is replaced.
+# A capitalised word, also with apostrophe or hyphen parts: "Anna", "O'Neill", "Meier-Huber".
+_WORD = r"[A-ZÄÖÜ][a-zäöüéèàß]*(?:['’-][A-Za-zÄÖÜäöü][a-zäöüéèàß]*)*"
+_NAME = re.compile(
+    r"\b(?i:ich\s+hei(?:ss|ß)e|mein\s+name\s+ist|my\s+name\s+is|i['’]m)\s+"
+    rf"(?P<name>{_WORD}(?:\s+(?:(?:von|van|de|di|da|del|der|zu)\s+)?{_WORD}){{0,2}})"
+)
+
 
 @dataclass(frozen=True)
 class Redaction:
@@ -39,10 +54,17 @@ class Redaction:
         return ", ".join(f"{label.lower()}={n}" for label, n in self.counts.items())
 
 
-def redact(text: str) -> Redaction:
+def redact(text: str, *, names: bool = True) -> Redaction:
+    """Replace personal data with placeholders. `names=False` (REDACT_NAMES=false) skips the
+    self-introduced names, only to measure their effect in the evals."""
     counts: dict[str, int] = {}
     for label, pattern in _PATTERNS:
         text, n = pattern.subn(f"[{label}]", text)
         if n:
             counts[label] = n
+    if not names:
+        return Redaction(text, counts)
+    text, n = _NAME.subn(lambda m: m.group(0)[: m.start("name") - m.start()] + "[NAME]", text)
+    if n:
+        counts["NAME"] = n
     return Redaction(text, counts)
