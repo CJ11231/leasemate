@@ -1,5 +1,6 @@
 """All configuration comes from environment variables (see .env.example)."""
 
+from decimal import Decimal
 from functools import lru_cache
 from pathlib import Path
 
@@ -23,6 +24,9 @@ class Settings(BaseSettings):
     embedding_model: str = "intfloat/multilingual-e5-small"
     embedding_dim: int = 384
     embedding_max_tokens: int = 512
+
+    # Swiss VAT in percent, applied to leasing rates by the rate tool.
+    vat_pct: Decimal = Decimal("8.1")
 
 
 @lru_cache
