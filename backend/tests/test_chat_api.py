@@ -84,8 +84,10 @@ def test_chat_runs_the_full_agent_loop(conn: psycopg.Connection) -> None:
         "latency_ms",
         "model",
         "prompt_version",
+        "language",
         "stop_reason",
     }
+    assert body["language"] == "de"
     assert body["stop_reason"] == "answered"
     assert [t["name"] for t in body["tool_calls"]] == [SEARCH, RATE]
     retrieved = {(d["doc_id"], d["section"]) for d in body["tool_calls"][0]["result"]["documents"]}

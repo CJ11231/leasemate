@@ -6,6 +6,7 @@ from typing import Any
 
 import pytest
 
+from app.agent.language import answer_language_instruction
 from app.agent.loop import FALLBACK_ANSWER, run_agent
 from app.agent.prompt import load_system_prompt
 from app.agent.tools import HANDOFF, RATE, SEARCH, ToolContext
@@ -69,9 +70,50 @@ def run(
     search: Search | None = None,
     settings: Settings = SETTINGS,
     clock: Clock | None = None,
+    question: str = "Frage",  # no language signal: the base prompt is sent unchanged
 ) -> Any:
     ctx = ToolContext(search=search or Search([KM]), vat_pct=D("8.1"))
-    return run_agent("Frage", llm, ctx, settings, clock=clock or Clock())
+    return run_agent(question, llm, ctx, settings, clock=clock or Clock())
+
+
+# --- answer language (prompt v2, backed up in code) ---
+
+ENGLISH_RATE_QUESTION = (
+    "What's my monthly rate for a CHF 45,000 car, CHF 5,000 down, CHF 18,000 residual value, "
+    "36 months, at your standard interest rate?"
+)
+
+
+def test_an_english_question_sends_an_english_instruction_on_every_call() -> None:
+    llm = FakeLLM(
+        FakeLLM.calls_tools((SEARCH, {"query": "Standardzinssatz"})),
+        FakeLLM.calls_tools((RATE, RATE_ARGS)),
+        FakeLLM.answer("Your monthly rate is CHF 764.32 incl. VAT."),
+    )
+    result = run(llm, question=ENGLISH_RATE_QUESTION)
+
+    base = load_system_prompt()[0]
+    assert result.language == "en"
+    assert len(llm.calls) == 3
+    for call in llm.calls:  # the German tool results in between must not change it
+        assert call.system.startswith(base)
+        assert call.system.endswith(answer_language_instruction("en"))
+        assert "Write your entire answer in English" in call.system
+
+
+def test_a_german_question_sends_a_german_instruction() -> None:
+    llm = FakeLLM(FakeLLM.answer("Gerne."))
+    result = run(llm, question="Wie hoch ist die Monatsrate für ein Auto?")
+    assert result.language == "de"
+    assert llm.calls[0].system.endswith("Write your entire answer in German.")
+
+
+def test_an_unclear_question_sends_no_instruction() -> None:
+    llm = FakeLLM(FakeLLM.answer("?"))
+    result = run(llm, question="CHF 40'000?")
+    assert result.language is None
+    assert llm.calls[0].system == load_system_prompt()[0]
+    assert "# Answer language for this request" not in llm.calls[0].system
 
 
 # --- happy paths ---
@@ -290,7 +332,7 @@ def test_usage_cost_and_latency_add_up() -> None:
 
 def test_system_prompt_has_a_version_and_the_spec_rules() -> None:
     text, version = load_system_prompt()
-    assert version == "1"
+    assert version == "2"
     assert not text.startswith("<!--")
     for must in ["search_documents", "calculate_leasing_rate", "handoff_to_advisor", "§", "data"]:
         assert must in text

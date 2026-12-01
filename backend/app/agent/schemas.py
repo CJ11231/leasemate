@@ -1,7 +1,7 @@
 """The structured output of one /chat request (SPEC §5)."""
 
 from decimal import Decimal
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel
 
@@ -51,4 +51,5 @@ class AgentResult(BaseModel):
     latency_ms: Latency
     model: str
     prompt_version: str
+    language: Literal["de", "en"] | None  # detected from the question; None if unclear
     stop_reason: str  # "answered" or the event type that ended the loop early

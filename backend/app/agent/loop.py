@@ -10,6 +10,7 @@ import re
 import time
 from collections.abc import Callable
 
+from app.agent.language import answer_language_instruction, detect_language
 from app.agent.prompt import load_system_prompt
 from app.agent.schemas import (
     AgentResult,
@@ -87,7 +88,10 @@ def run_agent(
     clock: Callable[[], float] = time.monotonic,
 ) -> AgentResult:
     """Answer one question. Raises LLMError if the provider fails; everything else is handled."""
-    system, prompt_version = load_system_prompt()
+    base_prompt, prompt_version = load_system_prompt()
+    # Backs up prompt rule 1 in code: the answer language comes from the question only.
+    language = detect_language(question)
+    system = base_prompt + answer_language_instruction(language)
     start = clock()
     deadline = start + settings.agent_timeout_s
 
@@ -226,5 +230,6 @@ def run_agent(
         ),
         model=model,
         prompt_version=prompt_version,
+        language=language,
         stop_reason=stop_reason,
     )
