@@ -1,6 +1,7 @@
 // Records the README demo against the live site: a video (-> GIF via make-gif.sh) and three
 // screenshots. Asks two real questions, so it costs about USD 0.002 and counts against the
 // daily demo budget. Usage: SITE=https://… API=https://… npm run record
+// `npm run chat-shot` retakes only docs/img/chat.png (one question, no video).
 import { mkdirSync, readdirSync, renameSync, rmSync } from "node:fs";
 import { chromium } from "playwright";
 
@@ -13,6 +14,8 @@ const SIZE = { width: 1280, height: 720 };
 const RATE_QUESTION =
   "Please calculate the monthly rate: car price CHF 60,000, down payment CHF 12,000, residual value CHF 24,000, 60 months, 2.9 % interest.";
 const FACT_QUESTION = "What do I pay for each extra kilometre?";
+const SHOT_QUESTION =
+  "Please calculate the monthly rate: car price CHF 55,000, down payment CHF 10,000, residual value CHF 22,000, 48 months, 3.5 % interest.";
 
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -26,6 +29,38 @@ async function wakeApi() {
     await pause(3000);
   }
   throw new Error("API did not wake up");
+}
+
+// The README's chat screenshot: the question at the top, then the answer with "How I got this"
+// opened. Taller than the video so the tool call fits. Different numbers from the video's
+// question, so the answer is not served from the answer cache (which would show cost 0).
+async function chatShot() {
+  await wakeApi();
+  const browser = await chromium.launch();
+  const context = await browser.newContext({
+    viewport: { width: 1280, height: 1000 },
+    deviceScaleFactor: 2,
+    locale: "en-GB",
+  });
+  await context.addInitScript(() => localStorage.setItem("leasemate.lang", "en"));
+  const page = await context.newPage();
+  await page.goto(`${SITE}/#/`);
+  const box = page.getByRole("textbox");
+  await box.fill(SHOT_QUESTION);
+  await box.press("Enter");
+  const card = page.locator(".answer-card").first();
+  await card.waitFor({ timeout: 60_000 });
+  await card.locator("details.how > summary").click();
+  // Scroll so the question sits right below the sticky header.
+  await page.evaluate(() => {
+    const header = document.querySelector("header")?.getBoundingClientRect().height ?? 0;
+    const question = document.querySelector(".msg-user");
+    if (question) window.scrollTo(0, question.getBoundingClientRect().top + window.scrollY - header - 16);
+  });
+  await pause(800);
+  await page.screenshot({ path: `${OUT}chat.png` });
+  await browser.close();
+  console.log(`screenshot: ${OUT}chat.png`);
 }
 
 async function main() {
@@ -91,7 +126,7 @@ async function main() {
   console.log(`video: ${VIDEO_DIR}demo.webm, screenshots: ${OUT}{chat,evals,ops}.png`);
 }
 
-main().catch((err) => {
+(process.argv.includes("--chat-shot") ? chatShot() : main()).catch((err) => {
   console.error(err);
   process.exit(1);
 });

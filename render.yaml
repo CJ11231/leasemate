@@ -1,4 +1,4 @@
-# Render Blueprint: the live demo (README "Deployment"). Two free services, Frankfurt region.
+# Render Blueprint: the live demo (docs/technical-notes.md "Deployment"). Two free services, Frankfurt region.
 # Secrets are declared with `sync: false`: Render asks for them when the Blueprint is created and
 # they never appear in this file. Postgres + pgvector runs on Neon (DATABASE_URL), not on Render.
 services:
@@ -28,7 +28,7 @@ services:
       # --- known only after the first deploy (the static site's URL / the measured hop count) ---
       - key: CORS_ORIGINS # e.g. https://leasemate.onrender.com (exact origin, no trailing slash)
         sync: false
-      - key: TRUSTED_PROXY_HOPS # measured after deploy (README "Rate limiting behind proxies")
+      - key: TRUSTED_PROXY_HOPS # measured after deploy (docs/technical-notes.md "Rate limiting behind proxies")
         sync: false
       # --- plain settings ---
       - key: DAILY_BUDGET_CHF

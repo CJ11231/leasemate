@@ -9,7 +9,8 @@ We quantize ourselves instead of using the repo's prebuilt int8 file, which targ
 feature set (AVX-512 VNNI); this one runs on any x86 or ARM CPU.
 
 Runs once at Docker build time (needs the `embeddings-build` extra); the runtime image only gets
-the result. Retrieval quality of the result vs. the original is in the README ("Embeddings").
+the result. Retrieval quality of the result vs. the original: docs/technical-notes.md,
+"Embeddings".
 """
 
 import argparse

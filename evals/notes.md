@@ -78,7 +78,7 @@ the agent, was wrong:
   quantized to int8 per channel and run by onnxruntime, gives the same retrieval-only results as
   torch (the two runs at the end of this report: same hits, same 3 section misses, 34/36 same
   top-1 section, top-1 scores within 0.008) and mean cosine 0.997 to the torch vectors. The 0.77
-  threshold still keeps every answerable test query (lowest 0.804). Details: README "Embeddings".
+  threshold still keeps every answerable test query (lowest 0.804). Details: docs/technical-notes.md "Embeddings".
 - **Citation matcher**: in the smoke run the model cited "[Allgemeine Leasingbedingungen § Term and
   Interest Rate]" (German title, English section). The baseline had 0 such markers in 108 runs,
   so this was fixed in the matcher (same `doc_id`, other language version), not with more prompt

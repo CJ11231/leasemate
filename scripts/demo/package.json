@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "record": "node record.mjs",
+    "chat-shot": "node record.mjs --chat-shot",
     "gif": "sh make-gif.sh"
   },
   "devDependencies": {

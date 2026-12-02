@@ -30,8 +30,8 @@ class Settings(BaseSettings):
     embedding_max_tokens: int = 512
     # "onnx": the same model, int8-quantized, run by onnxruntime (~120 MB instead of torch's
     # ~1.5 GB; fits the 512 MB free-tier host). "torch": the original via sentence-transformers,
-    # kept to compare the two (README "Embeddings"). Vectors of the two must not be mixed:
-    # re-ingest after switching.
+    # kept to compare the two (docs/technical-notes.md, "Embeddings"). Vectors of the two must
+    # not be mixed: re-ingest after switching.
     embedding_backend: Literal["onnx", "torch"] = "onnx"
     embedding_onnx_dir: str = str(REPO_ROOT / "models" / "multilingual-e5-small-int8")
     # onnxruntime threads; 0 = one per core. The free host has 0.1 CPU, so it sets 1.
@@ -69,7 +69,8 @@ class Settings(BaseSettings):
     # Guardrails (M4).
     max_input_chars: int = 2000  # longer messages get a polite refusal and an event
     # Below this top-1 cosine score a search counts as "nothing relevant". Tuned on real e5 scores
-    # (README "Guardrails"): valid DE/EN queries scored >= 0.80, clearly unrelated ones 0.70-0.77.
+    # (docs/technical-notes.md, "Guardrails"): valid DE/EN queries scored >= 0.80, clearly
+    # unrelated ones 0.70-0.77.
     retrieval_min_score: float = 0.77
     # Redact names the customer introduces themselves with ("ich heisse ..."), M6. Leave on; the
     # switch exists to measure its effect in the evals.
@@ -86,7 +87,8 @@ class Settings(BaseSettings):
     rate_limit_requests: int = 10
     rate_limit_window_s: float = 60.0
     # Number of reverse proxies in front of the API that append to X-Forwarded-For. 0 = ignore
-    # the header and use the TCP peer. Must match the deployment exactly (README "Rate limiting").
+    # the header and use the TCP peer. Must match the deployment exactly (docs/technical-notes.md,
+    # "Rate limiting behind proxies"; Render: 3).
     trusted_proxy_hops: int = 0
     # Answer cache for identical (normalized, redacted) questions.
     cache_ttl_s: float = 3600.0

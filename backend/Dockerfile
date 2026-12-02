@@ -18,7 +18,7 @@ COPY app/__init__.py app/config.py ./app/
 COPY app/rag/__init__.py app/rag/embedder.py app/rag/onnx_model.py ./app/rag/
 RUN python -m app.rag.onnx_model --out /opt/model
 
-# --- Stage 2: runtime. No torch: onnxruntime + sentencepiece + numpy (README "Embeddings"). ---
+# --- Stage 2: runtime. No torch: onnxruntime + sentencepiece + numpy (docs/technical-notes.md "Embeddings"). ---
 FROM base
 # Layers from slowest- to fastest-changing: dependencies, model, user, code.
 RUN python /usr/local/bin/reqs.py embeddings > /tmp/req.txt \

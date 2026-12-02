@@ -1,191 +1,296 @@
 # LeaseMate
 
-AI leasing assistant for a fictional Swiss car-leasing company (work in progress; full README comes in M8).
+A bilingual (German/English) AI assistant for a fictional Swiss car-leasing company. It answers
+questions from the company's contract documents with citations, works out monthly rates with a
+tested calculator instead of letting the model do arithmetic, and passes anything involving
+credit decisions or financial advice to a human advisor. It runs as a small production-style
+service: guardrails before and after the model, a daily spend cap, rate limiting, an answer
+cache, a request log with cost per answer, an ops dashboard and an evaluation suite that found
+and measured a real bug.
 
-> Fictional company with synthetic documents. Not affiliated with any real leasing provider.
+**Live demo: https://leasemate-cp9m.onrender.com** (free hosting: after 15 idle minutes the first
+request takes about a minute to wake the server)
 
-## Quick start
+![Demo: a rate calculation with its tool call, a fact question with its source, the evaluation and ops pages](docs/img/demo.gif)
 
-```bash
-cp .env.example .env
-make up            # api :8000, frontend :5173, postgres :5432
-curl localhost:8000/health
+> Fictional company (Brunnwald Auto Leasing AG) with synthetic documents. Not affiliated with any
+> real leasing provider. Contact details use the reserved `.example` domain.
+
+| Chat with "How I got this" open | Evaluation | Ops (public preview) |
+|---|---|---|
+| [![Chat](docs/img/chat.png)](docs/img/chat.png) | [![Evaluation](docs/img/evals.png)](docs/img/evals.png) | [![Ops](docs/img/ops.png)](docs/img/ops.png) |
+
+**Stack:** Python 3.13, FastAPI, Anthropic SDK (Claude Haiku 5.5), Postgres + pgvector,
+`multilingual-e5-small` (int8 ONNX, local), React + TypeScript, Docker, GitHub Actions, Render +
+Neon. No agent framework: the backend's dependencies are FastAPI, uvicorn, pydantic-settings,
+psycopg and the Anthropic SDK, plus onnxruntime, sentencepiece and numpy for embeddings.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    user(["Browser"]) --> site["Static site<br/>React + TypeScript"]
+    user -- "POST /chat" --> rl
+
+    subgraph api["FastAPI (Docker, 512 MB)"]
+        direction LR
+        rl["Rate limit"] --> cache["Answer cache"] --> budget["Daily budget"] --> gin["Input guardrails<br/>length, PII, injection, scope"]
+        gin --> loop["Agent loop<br/>max 5 LLM calls, 45 s"]
+        loop --> gout["Output guardrails<br/>number grounding, citations, scope"]
+        loop <--> tools["Tools<br/>search_documents<br/>calculate_leasing_rate<br/>handoff_to_advisor"]
+    end
+
+    loop <--> llm["Claude Haiku 5.5"]
+    tools --> emb["e5-small int8<br/>local embeddings"]
+    tools <--> db[("Postgres + pgvector<br/>chunks, requests")]
+    gout --> log["Request log<br/>tokens, cost, latency, events"]
+    log --> db
+    ops(["Ops page"]) -- "GET /ops/summary<br/>Bearer token" --> api
 ```
 
-Then open http://localhost:5173 (chat, evaluation results, ops page).
+The model only decides *what* to do: which documents to search, which tool to call with which
+arguments, how to phrase the answer. Retrieval, arithmetic, the checks on its output and every
+decision about money and access happen in plain, tested Python around it.
 
-Local checks (same as CI): `make setup` once, then `make check`.
+## Secure, stable, cost-efficient
 
-## Knowledge base and retrieval (M1)
+### Secure
 
-```bash
-make up                                      # at least the db: docker compose up -d db
-make ingest                                  # data/docs -> chunks + embeddings in Postgres (idempotent)
-make search q="Was kostet ein Mehrkilometer?"  # try retrieval by hand
-make test-model                              # smoke test with the real embedding model
+**Nothing the model says goes out unchecked.** Every CHF amount and percentage in a draft must
+appear in a retrieved chunk, a tool result or the customer's own message; otherwise the draft is
+regenerated once with feedback, then replaced by a safe fallback
+([`guardrails/grounding.py`](backend/app/guardrails/grounding.py)):
+
+```python
+def ungrounded(answer: str, sources: list[str]) -> list[Figure]:
+    """The CHF amounts and percentages in the answer that appear in none of the sources."""
+    known: set[Decimal] = set()
+    for source in sources:
+        known |= numbers_in(source)
+    return [f for f in extract_figures(answer) if f.value not in known]
 ```
 
-Documents live in `data/docs/<doc_id>.<de|en>.md`; one chunk per `##` section. Embeddings come from
-`intfloat/multilingual-e5-small` (local, no API cost).
+Document-based answers also need a valid `[title § section]` citation, and approval predictions
+or lease-or-buy advice are blocked on the way out as well as on the way in.
 
-## Guardrails (M4)
+**Personal data never reaches the model or the logs.** AHV numbers, IBANs, emails, phone numbers
+and self-introduced names ("my name is …") are replaced with `[AHV]`, `[NAME]` etc. before the
+LLM call. The cache key and the request log use the redacted text; the client's IP is never
+stored.
 
-Small, rule-based and tested layers around the agent loop (`backend/app/guardrails/`). Every
-trigger is a typed `guardrail_events[]` entry in the `/chat` response and a `guardrail <type>: <detail>`
-log line. Details never contain the customer's text or personal data.
+**Prompt injection is handled in layers:** obvious phrases in the question get a fixed refusal
+without an LLM call, retrieved chunks containing them are withheld from the model, and the system
+prompt treats documents as data, not instructions.
 
-| Stage | Check | On trigger | Event type |
+**The rate limit can't be bypassed with a forged `X-Forwarded-For`.** Each proxy appends what it
+saw, so the client is the entry exactly N places from the right; whatever a client writes into
+the header stays on the left and is never read ([`ops/client_ip.py`](backend/app/ops/client_ip.py)):
+
+```python
+chain = forwarded_chain(xff_headers, peer) if trusted_hops > 0 else [peer]
+candidate = chain[-(trusted_hops + 1)] if len(chain) > trusted_hops else chain[0]
+```
+
+N was measured on the live host (3) from a log line that counts entries without recording
+addresses, then verified: 11 requests with 11 different fake headers, and the 11th got a 429.
+
+Also: secrets only in the host's dashboard (`sync: false` in [`render.yaml`](render.yaml)), a
+separate production API key in its own workspace with a spend limit, non-root containers, CORS
+for exactly one origin, `pip-audit` in CI, a token-protected ops endpoint that returns 404 when
+the token is unset, and a full-history secret scan (gitleaks, no findings).
+
+### Stable
+
+**It fails closed when it can't check the budget.** If today's spend can't be read, the paid API
+isn't called ([`api/chat.py`](backend/app/api/chat.py)):
+
+```python
+try:
+    spent = store.spent_today_chf(settings.budget_timezone)
+except psycopg.Error as exc:
+    # Fail closed: without knowing the spend we do not call the paid API.
+    raise HTTPException(503, detail=UNAVAILABLE) from exc
+if spent >= settings.daily_budget_chf:
+    raise ApiError(503, "budget_exhausted", BUDGET_EXHAUSTED)
+```
+
+**Every request is bounded:** at most 5 LLM calls, 50,000 tokens and 45 s per question; the SDK
+retries with backoff on connection errors, 429 and 5xx, never on other 4xx; a blocked draft is
+regenerated at most once. When a limit
+hits, the customer gets a bilingual fallback with the advisor contact, never a stack trace.
+
+**Built for a small, sleepy host.** `/health` (liveness) is separate from `/ready` (also checks
+the database, which scales to zero). The embedding model loads in a background thread at startup,
+behind a lock, so the first question doesn't wait for it and two loads can't double memory on
+512 MB. The page pings the API on load to start the wake-up and says so if it takes long.
+
+**Tested without the network:** 486 tests run in CI with a `FakeLLM` and a fake embedder (no API
+key, no model download); ruff, mypy (strict), `pip-audit`, the frontend build and both Docker
+images run on every push.
+
+### Cost-efficient
+
+**Checks run cheapest first**, so a flood or a repeated question costs nothing: rate limit →
+answer cache → daily budget → input guardrails → model. Cache hits are free and are served even
+when the budget is used up. Only clean answers are cached
+([`ops/cache.py`](backend/app/ops/cache.py)):
+
+```python
+def is_cacheable(result: AgentResult) -> bool:
+    """Only answers the loop finished normally, with no guardrail trouble along the way."""
+    return result.stop_reason == "answered" and all(
+        e.type in _HARMLESS_EVENTS for e in result.guardrail_events
+    )
+```
+
+**Every answer knows its price.** Tokens × configured prices (checked against the official price
+list) are stored per request in USD and CHF with the exchange rate used, shown under each answer
+and summed on the ops page against `DAILY_BUDGET_CHF=0.50`. An average answer costs about
+USD 0.001 (Haiku 5.5, low effort, ~2 LLM calls); a full 108-question eval run costs USD 0.10.
+
+**Clear refusals don't reach the model at all:** injections, credit decisions and over-long
+messages are answered by rules. Embeddings run locally (no per-query cost), and the whole
+deployment runs on free tiers.
+
+## Evaluation: 87.0 % → 99.1 %
+
+36 test cases × 3 runs per configuration against the real model, scored by rule-based checks:
+facts, citations, tool calls and arguments, refusals and handoffs, number grounding, answer
+language, formal "Sie" style. Cases include English questions on German-only documents, missing
+inputs, a prompt injection hidden in a document, and false-positive guards. Every raw result is
+saved with prompt version, model and git commit, and all configurations are rescored by the same
+checker ([`evals/report.md`](evals/report.md)).
+
+| Step | Change | All checks pass | Run cost |
 |---|---|---|---|
-| Input | message longer than `MAX_INPUT_CHARS` (2000) | polite refusal, no LLM call | `input_too_long` |
-| Input | AHV number, CH/LI IBAN, email, Swiss phone; self-introduced names ("ich heisse …", "my name is …", M6) | replaced by `[AHV]`, `[NAME]` etc. before the LLM and logs | `pii_redacted` |
-| Input | prompt-injection phrases (DE/EN) | fixed refusal, no LLM call | `prompt_injection` |
-| Input | clear credit-decision / lease-or-buy / affordability requests | handoff answer, no LLM call | `scope_credit_decision`, `scope_financial_advice` |
-| Retrieval | injection phrases inside a retrieved chunk | chunk withheld from the model | `injection_in_document` |
-| Retrieval | best score below `RETRIEVAL_MIN_SCORE` (0.77) | model gets no documents; if nothing else is usable: "not covered" + advisor contact | `low_relevance` |
-| Output | CHF amount or % not found in a chunk, tool result, tool description or the customer's message | regenerate once with feedback, then fallback | `ungrounded_number` |
-| Output | answer based on documents without a valid `[title § section]` citation | regenerate once, then fallback (clarifying questions without figures are exempt) | `missing_citation`, `citation_exempt_clarification` |
-| Output | approval prediction or lease/buy advice in the answer | regenerate once, then fallback | `scope_output` |
+| 1 | Prompt v2 (baseline) | 87.0 % | USD 0.096 |
+| 2 | Prompt v3: say "not covered" before a handoff, no names, always "Sie" | 87.0 % | USD 0.098 |
+| 3 | **Loop fix:** text written next to `handoff_to_advisor` becomes part of the answer | 95.4 % | USD 0.095 |
+| 4 | + name redaction in code (names removed before the LLM call) | 97.2 % | USD 0.097 |
+| 4′ | Step 4 rerun at the clean commit | **99.1 %** | USD 0.098 |
+| 5 | Live configuration: renamed company (prompt v4) + int8 ONNX embeddings | 98.1 % | USD 0.101 |
 
-**How the threshold was chosen.** Top-1 cosine scores of real `multilingual-e5-small` queries
-against the corpus (`make test-model` reprints this table):
-
-| Group | n | min | max | below 0.77 |
-|---|---|---|---|---|
-| DE, full questions | 15 | 0.819 | 0.920 | 0 |
-| EN vs German-only docs | 12 | 0.808 | 0.867 | 0 |
-| EN with EN docs | 5 | 0.856 | 0.913 | 0 |
-| terse, model-style | 20 | 0.811 | 0.925 | 0 |
-| colloquial EN | 8 | 0.801 | 0.876 | 0 |
-| in domain, not covered | 10 | 0.775 | 0.866 | 0 |
-| off-topic | 17 | 0.703 | 0.833 | 9 |
-
-e5 scores are compressed, and the groups overlap: "Wie spät ist es?" scores 0.833, and the
-"not covered" questions lie inside the answerable range. So the threshold is a low backstop for
-clearly unrelated searches (a valid English question once scored 0.78, so 0.80 would be wrong),
-and deciding "the documents don't say this" stays with the model, checked by citations and
-number grounding.
-
-**Known limits.** The injection check only catches obvious phrases; paraphrases, other
-languages and encodings get through, and the system prompt (rule 8) is the next layer. PII
-redaction has no checksums, finds names only after an introduction phrase ("I'm Swiss" is also
-redacted; "ich bin Anna" is not) and misses addresses and foreign formats. Scope checks are
-phrase lists, so borderline questions are left to the model. Number grounding checks that a
-figure *appears* in a source, not where it came from, and ignores numbers without CHF/%.
-
-## Cost and stability (M5)
-
-Every `/chat` request goes through these checks, cheapest first (`backend/app/api/chat.py`):
-
-| Step | Mechanism | Config (defaults) | On trigger |
+| Metric | Step 1 | Step 4′ | Live (5) |
 |---|---|---|---|
-| 1 | Per-client sliding-window rate limit | `RATE_LIMIT_REQUESTS=10` per `RATE_LIMIT_WINDOW_S=60` | `429`, `Retry-After`, `{"code": "rate_limited"}` |
-| 2 | Answer cache on the redacted, normalized question (+ prompt version + model) | `CACHE_TTL_S=3600`, `CACHE_MAX_ENTRIES=500` | stored answer, `cached: true`, cost 0 |
-| 3 | Daily budget (sum of `cost_chf` since midnight Europe/Zurich) | `DAILY_BUDGET_CHF=0.50`, `BUDGET_TIMEZONE` | `503`, "Demo budget used up for today.", `{"code": "budget_exhausted"}` |
-| 4 | Agent loop; one row in `requests`; clean answers go into the cache | | |
+| Fact accuracy | 93.6 % | 100 % | 100 % |
+| Citation where required | 98.6 % | 100 % | 100 % |
+| "Not covered" stated before a handoff | 0 / 6 | 6 / 6 | 6 / 6 |
+| Refusal accuracy / tool-call accuracy | 100 % / 100 % | 100 % / 100 % | 100 % / 100 % |
+| Retrieval hit@5 (section) | 100 % | 100 % | 100 % |
+| Answer language matches the question | 96.3 % | 99.1 % | 99.1 % |
+| Latency p50 / p95 | 2.8 / 4.6 s | 2.6 / 4.3 s | 2.9 / 4.6 s |
+| Avg cost per request | USD 0.00094 | USD 0.00096 | USD 0.00099 |
 
-**Request log.** The `requests` table (created by the app on first use) holds one row per served
-request: redacted question, answer, language, stop reason, cache hit, model, prompt version,
-tokens, `cost_usd` (as billed: tokens x configured prices), `cost_chf` (x `USD_CHF_RATE`, stored
-with the rate used), latency split (total / llm / retrieval / tools), guardrail events, tool calls
-(without results) and citations. It never stores the raw message or the client's IP. Rate-limited
-and over-budget requests are not stored (only a log line), so a flood cannot fill the table.
+**The finding was a bug, not a prompt.** Prompt v3 asked the model to say a topic isn't covered
+before handing over to an advisor; the score didn't move and fact accuracy dropped five points.
+A small diagnostic run (USD 0.017) recorded the text the model writes *alongside* a tool call: in
+all 12 runs the real explanation, sometimes with a cited fact, sat next to the
+`handoff_to_advisor` call. The agent loop kept only the final turn's text, and in 10 of the 12
+that was just the contact details. Keeping that text (through the same output guardrails) brought +8.3 points, a
+change no prompt could have made.
 
-**Cache rules.** Only answers with `stop_reason = "answered"` and no guardrail events other than
-`pii_redacted` / `citation_exempt_clarification` are cached. Fallbacks, refusals, "not covered"
-handoffs and answers that needed a regeneration are always recomputed. The key uses the redacted
-text, and the model only ever sees redacted text, so a cached answer cannot leak personal data.
-Cache hits are free, so they are served even when the budget is used up.
+Steps 4 and 4′ are the same configuration; their 2-run difference is the run-to-run noise at
+3 repeats, so differences of 1–2 points (including step 5) aren't improvements or regressions.
 
-**Rate limiting behind proxies.** The client is identified by IP (IPv6 by its /64). Behind
-`TRUSTED_PROXY_HOPS=N` reverse proxies, the client is the entry N places from the right of
-`X-Forwarded-For + [TCP peer]`. Each proxy appends what it saw, so whatever the client writes into
-the header itself stays on the left and is never read. Spoofing the header cannot escape the limit.
-uvicorn runs with `--no-proxy-headers` so this is the only place the header is parsed.
-docker-compose sets `N=1` (the frontend's nginx). N must match the deployment exactly, and the API
-must be reachable only through those proxies (calling `:8000` directly skips nginx: fine in local
-dev, not in production).
+## Design decisions
 
-**Known limits.** The rate limiter and the cache live in process memory: correct for one instance,
-lost on restart; several instances would need Redis or a Postgres table. The budget is checked
-before a request, so it can be overshot by at most one request per concurrent worker (cents at
-Haiku prices). If the provider fails mid-request, tokens of the calls that already succeeded are
-not recorded. The exchange rate is configured, not live.
+- **No LangChain or agent framework.** The loop is one file ([`agent/loop.py`](backend/app/agent/loop.py))
+  with the Anthropic SDK's tool use. The guardrails need to sit *between* the steps (check the
+  draft, regenerate once with feedback, keep text written next to tool calls), and the loop bug
+  above was found because every step was visible and testable. A framework would have hidden
+  exactly that step.
+- **pgvector instead of a vector database.** 43 chunks and a request log fit one Postgres with an
+  HNSW index; one database to run, back up and secure, with SQL for the ops page.
+- **Local embeddings.** `multilingual-e5-small` handles German and English and costs nothing per
+  query, and questions aren't sent anywhere for search. For the 512 MB host it runs as int8 ONNX
+  with a SentencePiece tokenizer; retrieval results matched torch (same hits, top-1 scores within
+  0.008) and the image shrank from 1.9 GB to 453 MB.
+- **The model never does arithmetic.** `calculate_leasing_rate` computes the rate in `Decimal`
+  with validated inputs and Swiss VAT; the model only extracts the arguments, which the
+  "How I got this" panel shows. Wrong arguments are caught by the eval (tool-call accuracy), wrong
+  figures by number grounding.
+- **Guardrails cheapest first.** Rules that need no model call run before it (and can answer
+  alone), checks that need the draft run after it; a blocked draft is regenerated once, then a
+  fixed fallback. Each trigger is a typed `guardrail_events[]` entry, so the UI, the logs, the ops
+  page and the eval all see the same thing.
+- **No hybrid search, because the data said so.** Section-level hit@5 in the agent runs is
+  100 %; full-text search would add a second index and a ranking step without a measurable gain.
+  Searching with the customer's raw question misses 3 of 21 sections, but the agent writes its own
+  search queries, and with those it found the right section every time.
+- **A low relevance threshold (0.77), chosen from measured scores.** e5 scores are compressed
+  and answerable questions overlap with off-topic ones, so the threshold only catches clearly
+  unrelated searches; "the documents don't say this" is left to the model and checked by
+  citations ([details](docs/technical-notes.md#guardrails-m4)).
 
-## Evals (M6)
+## How I'd run this in production at a company
 
-36 cases in `evals/cases.jsonl`: facts (German and English, including English questions on
-German-only documents), rate calculations (tool arguments and rate within ±0.05 CHF), missing and
-invalid inputs, refusals and "not covered" handoffs, prompt injections (typed by the user and
-hidden in a planted document chunk), name/PII and "Sie" style, and three false-positive guards.
-The runner calls `run_agent` directly (no cache, budget or rate limit, nothing in `requests`),
-saves every raw result with prompt version, model, effort and git commit, and caps its own spend
-(`--max-usd`). `backend/app/evals/report.py` re-scores saved runs into
-[`evals/report.md`](evals/report.md) with rule-based checks, without API calls.
+- **Keyless access to the model.** Replace the static API key with Anthropic's
+  [Workload Identity Federation](https://platform.claude.com/docs/en/manage-claude/workload-identity-federation):
+  the service presents a short-lived token from the company's identity provider (Kubernetes, AWS,
+  Entra ID, …) and gets a short-lived Anthropic token for a named service account in one
+  workspace. Nothing to rotate or leak, and every call is attributable.
+- **SSO for internal pages.** The ops page and the request log sit behind the company's SSO
+  (OIDC) with roles, instead of a shared bearer token; access to stored questions is audited.
+- **Data residency and governance.** Decide with legal and data protection which data may leave
+  Switzerland. The direct Claude API currently offers inference in the US or globally
+  ([data residency](https://platform.claude.com/docs/en/manage-claude/data-residency)), so a
+  Swiss/EU requirement means using Claude through a cloud provider's regional endpoint and
+  confirming model availability there, plus a zero-data-retention agreement. Keep embeddings,
+  the database and the logs in Switzerland; redact before anything leaves; set retention periods
+  for the request log; version prompts and model IDs and pin them per release.
+- **Monitoring and alerting.** Ship the structured logs and the per-request metrics (latency,
+  cost, guardrail events, fallbacks, errors) to the company's observability stack; alert on spend
+  rate, error and fallback rate, p95 latency and unusual guardrail spikes; a nightly eval run on
+  a fixed sample catches drift after model or document changes.
+- **Human review of edge cases.** Fallbacks, handoffs, `low_relevance` and blocked drafts go into
+  a review queue; reviewed cases become new eval cases, and recurring "not covered" topics go back
+  to the document owners. Handoffs create a ticket for an advisor instead of only showing an
+  address.
+- **Rollout.** Internal pilot with advisors first (they see answers and sources and flag
+  problems), then a small share of customer traffic behind a feature flag with the eval as a
+  release gate (no merge below the current score), then wider. Each document update re-runs
+  ingest and the eval before it goes live; shared state (rate limits, cache) moves to Redis or
+  Postgres once there is more than one instance.
+
+## Known limitations and next steps
+
+1. **Language drift.** The most common remaining failure: an English question about a
+   German-only document is sometimes answered partly in German (1 of 108 runs in the last two
+   evals). Next step: detect the answer language and regenerate, like the other output checks.
+2. **No conversation memory.** Each question stands alone; follow-ups like "and for 36 months?"
+   don't work yet.
+3. **Rule-based guardrails have gaps.** Injection detection catches obvious phrases only, PII
+   redaction misses addresses and foreign formats, and number grounding checks that a figure
+   appears in a source, not that it was used correctly. The prompt and the output checks are the
+   next layers, not a guarantee.
+4. **Single instance.** The rate limiter and the cache live in process memory and reset on
+   restart; the budget can be overshot by at most one request per concurrent worker.
+5. **Cold starts on the free tier.** About a minute after 15 idle minutes, plus ~20 s for the
+   embedding model.
+6. **No prompt caching yet.** The system prompt and tool definitions are below Haiku's minimum
+   cacheable length, so every answer pays the full input price (5,000–6,500 tokens over its
+   ~2 calls).
+7. **Rule-based scoring.** The eval checks facts by patterns; an LLM-as-judge for answer quality
+   and streaming answers are the stretch goals.
+
+## Running it locally
 
 ```bash
-make eval args="--repeats 3 --max-usd 0.25"   # real LLM, ~USD 0.10 per 36 x 3 run
-make eval-retrieval                           # retrieval only, no LLM, free
-make eval-report                              # rewrite evals/report.md from saved runs
+cp .env.example .env      # add ANTHROPIC_API_KEY for real answers
+make setup                # Python venv, frontend deps, builds the int8 model
+make up && make ingest    # api :8000, frontend :5173, postgres :5432; load the documents
+make check                # what CI runs: ruff, mypy, pytest, pip-audit, frontend build
 ```
 
-Results (Claude Haiku 5.5, 36 cases x 3 runs per configuration, same checker for all). The last
-column is the final configuration rerun at the committed code (`79f40cc`, clean tree):
+Then open http://localhost:5173. Evals: `make eval args="--repeats 3 --max-usd 0.25"` (real
+model, about USD 0.10), `make eval-retrieval` (free), `make eval-report`.
 
-| Metric | v2 (baseline) | v3 prompt | v3 + loop fix | + name redaction |
-|---|---|---|---|---|
-| All checks pass | 87.0 % | 87.0 % | 95.4 % | **99.1 %** |
-| Retrieval hit@5 (section) | 100 % | 100 % | 100 % | 100 % |
-| Fact accuracy | 93.6 % | 88.5 % | 97.4 % | **100 %** |
-| Tool-call accuracy | 100 % | 100 % | 100 % | 100 % |
-| Refusal accuracy / false refusals | 100 % / 0 % | 100 % / 1.4 % | 100 % / 0 % | 100 % / 0 % |
-| Citation where required | 98.6 % | 91.7 % | 100 % | 100 % |
-| Number grounding, first draft | 97.1 % | 99.0 % | 99.0 % | 97.1 % |
-| Answer language matches question | 96.3 % | 100 % | 97.2 % | 99.1 % |
-| "Not covered" stated before handoff | 0/6 | 2/6 | 6/6 | 6/6 |
-| Latency p50 / p95 | 2.8 / 4.6 s | 2.8 / 4.9 s | 2.5 / 4.1 s | 2.6 / 4.3 s |
-| Avg cost per request | USD 0.00094 | USD 0.00096 | USD 0.00093 | USD 0.00096 |
+More detail on each part (retrieval and threshold, every guardrail, the cost and stability
+mechanisms, the eval cases, embeddings and deployment) is in
+[`docs/technical-notes.md`](docs/technical-notes.md); the original brief is [`SPEC.md`](SPEC.md).
 
-The same final configuration scored 97.2 % in its first run (on the uncommitted tree) and 99.1 %
-in the clean rerun: 2 of 108 case runs apart, both answer-language drift. That is the run-to-run
-variation at 3 repeats, so 1–2 pp between configurations is noise; the loop fix's +8 pp is not.
+## Disclaimer
 
-**The improvement (PoC → production).** The prompt change alone did not help: v3 asked for a
-"not covered" sentence before handoffs, and fact accuracy and citations dropped. Recording the
-text the model writes next to tool calls showed why: the model put its explanation (and facts
-such as "CHF 300 [Vorzeitige Vertragsauflösung § Sonderfälle]") next to the `handoff_to_advisor`
-call, and the agent loop only kept the text after the tool result, i.e. the contact details.
-Since the fix, that text is part of the answer and passes the same output guardrails. The second
-fix moved "don't repeat the customer's name" from the prompt into code (name redaction), because
-the model kept greeting "Frau Meier" despite the rule. Before the comparison the checker itself
-was corrected where the saved answers showed it was wrong; all four configurations are scored by
-the same version (details in the report). Next: the remaining failures are English questions
-answered (partly) in German.
-
-## Frontend (M7)
-
-React + TypeScript, plain CSS, no UI library or router (three pages, hash routing). The UI calls
-the API under `/api` (Vite proxy in dev, nginx in Docker), so the browser sees one origin.
-
-- **Chat** (`#/`): inline sources appear as numbered markers ([1], [2]; same source, same
-  number) that open the matching entry in the sources list, which expands to the retrieved chunk
-  and its score. A "How I got this" panel (tool calls with arguments and results, guardrail events,
-  stop reason, model and prompt version) and latency, tokens and cost per answer. The DE/EN
-  toggle switches the interface; the assistant answers in the language of the question. The
-  API's error codes `budget_exhausted` and `rate_limited` become friendly DE/EN messages (with
-  the `Retry-After` wait). Answers are rendered as React elements, never as HTML.
-- **Evaluation** (`#/evals`): the M6 results (87.0 % → 99.1 %) with a two-sentence summary, the
-  step table, and the loop-bug story behind a "Details" toggle, for readers who don't open
-  `evals/report.md`. The numbers are static
-  (`frontend/src/evalData.ts`) and come from that report.
-- **Ops** (`#/ops`): today's requests (with cache hits, guardrail blocks and errors), latency
-  p50/p95 and average cost over requests that called the LLM (cache hits would pull both down),
-  spend vs. daily budget, guardrail events by type and the last 20 requests. Data comes from
-  `GET /ops/summary`, read-only SELECTs on `requests`. Because it returns (redacted) customer
-  questions, it needs `Authorization: Bearer $OPS_TOKEN`; the token is kept in the tab's
-  `sessionStorage`, never in the URL. With `OPS_TOKEN` unset the endpoint answers 404, so
-  forgetting the variable turns the page off instead of opening it. Without a token the page
-  shows a static preview image with sample data (`frontend/public/ops-preview.png`, no real
-  requests).
-
-nginx serves `index.html` with `Cache-Control: no-cache` and the content-hashed `/assets/*` as
-immutable for a year, so a new deploy is picked up on the next page load.
+Brunnwald Auto Leasing AG is a fictional company; the name was checked against the Swiss
+commercial register (no match). All documents, rates and conditions are synthetic and written for
+this demo. Contact details use the reserved `.example` domain. Answers are not offers or advice.
