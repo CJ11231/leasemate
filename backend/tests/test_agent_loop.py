@@ -251,7 +251,7 @@ def test_rate_calculation_result_is_returned() -> None:
 def test_handoff() -> None:
     llm = FakeLLM(
         FakeLLM.calls_tools((HANDOFF, {"reason": "Kreditentscheid"})),
-        FakeLLM.answer("Das entscheidet unsere Beratung: +41 44 555 01 23."),
+        FakeLLM.answer("Das entscheidet unsere Beratung: beratung@brunnwald-leasing.example."),
     )
     result = run(llm)
     assert result.tool_calls[0].name == HANDOFF

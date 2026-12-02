@@ -24,4 +24,4 @@
 ## Vertragsende
 **Kann ich das Fahrzeug am Ende kaufen?** Ja, zum Restwert, der in Ihrer Offerte steht.
 **Kann ich den Vertrag vorzeitig beenden?** Ja, mit 30 Tagen Frist auf Monatsende. Es fällt eine Bearbeitungsgebühr von CHF 500 an.
-**Wie erreiche ich den Kundendienst?** Telefon 0800 123 456 (kostenlos, Mo–Fr 8–17 Uhr) oder kundendienst@brunnwald-leasing.example.
+**Wie erreiche ich den Kundendienst?** Per E-Mail an kundendienst@brunnwald-leasing.example (Antwort Mo–Fr innerhalb eines Arbeitstags).

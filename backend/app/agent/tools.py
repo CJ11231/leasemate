@@ -127,9 +127,10 @@ class HandoffArgs(BaseModel):
     reason: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
 
 
-# Fictional contact details (the company does not exist; 555 marks the number as fake).
+# Fictional contact details. No phone number on purpose: Switzerland has no reserved range for
+# fictional numbers, so any realistic one could belong to someone. The .example domain is
+# reserved (RFC 2606) and can never be a real address.
 ADVISOR_CONTACT = {
-    "phone": "+41 44 555 01 23",
     "email": "beratung@brunnwald-leasing.example",
     "hours": "Mo-Fr 08:00-18:00",
 }

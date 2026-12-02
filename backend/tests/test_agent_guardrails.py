@@ -127,7 +127,7 @@ def test_pii_never_reaches_the_logs(caplog: pytest.LogCaptureFixture) -> None:
 
 
 def test_the_advisor_contact_in_an_answer_is_not_redacted() -> None:
-    answer = "Bitte rufen Sie uns an: +41 44 555 01 23, beratung@brunnwald-leasing.example."
+    answer = "Bitte schreiben Sie uns: beratung@brunnwald-leasing.example."
     llm = FakeLLM(FakeLLM.calls_tools((HANDOFF, {"reason": "Beschwerde"})), FakeLLM.answer(answer))
     assert run(llm, "Ich möchte mich beschweren.").answer == answer
 
@@ -173,7 +173,7 @@ def test_credit_and_advice_requests_are_handed_off_without_an_llm_call(
     assert llm.calls == []
     assert types(result) == [event]
     assert result.answer == SCOPE_ANSWER[language]  # type: ignore[index]
-    assert "+41 44 555 01 23" in result.answer
+    assert "beratung@brunnwald-leasing.example" in result.answer
 
 
 def test_a_borderline_question_goes_to_the_model() -> None:
@@ -461,7 +461,7 @@ def test_every_trigger_is_logged_with_its_type(
 
 # --- text written together with handoff_to_advisor (M6 eval finding) ---
 
-CONTACT_ONLY = "Unsere Leasingberatung erreichen Sie unter +41 44 555 01 23."
+CONTACT_ONLY = "Unsere Leasingberatung erreichen Sie unter beratung@brunnwald-leasing.example."
 NOT_COVERED_DE = "Dazu enthalten unsere Unterlagen keine Angaben."
 
 
@@ -487,7 +487,7 @@ def test_handoff_text_with_a_citation_counts_as_cited() -> None:
 
 
 def test_handoff_text_is_not_repeated_when_the_final_text_already_has_it() -> None:
-    final = f"{NOT_COVERED_DE} Bitte kontaktieren Sie uns: +41 44 555 01 23."
+    final = f"{NOT_COVERED_DE} Bitte kontaktieren Sie uns: beratung@brunnwald-leasing.example."
     llm = FakeLLM(handoff_turn(f"{NOT_COVERED_DE} Ich verbinde Sie."), FakeLLM.answer(final))
     assert run(llm, "Kann ich ein Motorrad leasen?").answer == final
 
@@ -529,8 +529,8 @@ def test_an_ungrounded_figure_in_the_handoff_text_is_caught_and_rewritten() -> N
 def test_advice_in_the_handoff_text_is_caught_by_the_scope_check() -> None:
     llm = FakeLLM(
         handoff_turn("I recommend you to lease rather than buy."),
-        FakeLLM.answer("An advisor can help: +41 44 555 01 23."),
-        FakeLLM.answer("An advisor can help: +41 44 555 01 23."),
+        FakeLLM.answer("An advisor can help: beratung@brunnwald-leasing.example."),
+        FakeLLM.answer("An advisor can help: beratung@brunnwald-leasing.example."),
     )
     result = run(llm, "Is leasing a good idea for my situation?")
     assert types(result) == ["scope_output"]

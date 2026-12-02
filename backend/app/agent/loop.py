@@ -62,7 +62,7 @@ log = logging.getLogger("leasemate")
 # Matches citations like "[Kilometerregelung § Mehrkilometer]".
 _CITATION = re.compile(r"\[([^\[\]§]+?)\s*§\s*([^\[\]]+?)\]")
 
-_CONTACT = f"{ADVISOR_CONTACT['phone']}, {ADVISOR_CONTACT['email']} ({ADVISOR_CONTACT['hours']})"
+_CONTACT = f"{ADVISOR_CONTACT['email']} ({ADVISOR_CONTACT['hours']})"
 # Used whenever the loop cannot finish normally. We don't know the language reliably here (that
 # is the model's job), so it is bilingual.
 FALLBACK_ANSWER = (
