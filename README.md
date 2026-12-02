@@ -1,5 +1,17 @@
 # LeaseMate
 
+> **At a glance**
+>
+> - **What:** a bilingual (German/English) AI customer assistant for a fictional Swiss car-leasing
+>   company, built as a small production-style service
+> - **Quality:** 87.0 % → 99.1 % of evaluation runs pass every check (36 cases × 3 runs against
+>   the real model)
+> - **Cost:** about USD 0.001 per answer, with a daily spend cap
+> - **Tests:** 486 automated tests in CI on every push
+> - **Live demo:** https://leasemate-cp9m.onrender.com (free hosting: after 15 idle minutes the
+>   first request takes about a minute)
+> - **Solo project**, built with Claude Code as the coding agent ([how](#how-i-built-it))
+
 A bilingual (German/English) AI assistant for a fictional Swiss car-leasing company. It answers
 questions from the company's contract documents with citations, works out monthly rates with a
 tested calculator instead of letting the model do arithmetic, and passes anything involving
@@ -8,8 +20,17 @@ service: guardrails before and after the model, a daily spend cap, rate limiting
 cache, a request log with cost per answer, an ops dashboard and an evaluation suite that found
 and measured a real bug.
 
-**Live demo: https://leasemate-cp9m.onrender.com** (free hosting: after 15 idle minutes the first
-request takes about a minute to wake the server)
+**Kurzfassung:** LeaseMate ist ein zweisprachiger KI-Assistent für eine fiktive Schweizer
+Auto-Leasingfirma. Er beantwortet Fragen aus den Vertragsunterlagen mit Quellenangabe, berechnet
+Monatsraten mit einem getesteten Rechner und übergibt Kreditentscheide an eine Fachperson.
+Leitplanken, ein Kostenlimit und eine Evaluation (87,0 % → 99,1 %) machen ihn produktionsnah.
+
+**Why a leasing company would want this.** Customer service answers the same questions again and
+again: what an extra kilometre costs, what ending a contract early costs, what a rate would be.
+LeaseMate answers them at any hour in German or English, cites the contract section so customers
+and staff can check each answer, and passes credit decisions and advice to a human advisor. Every
+answer's cost is logged and capped (about USD 0.001 each), so running it at scale is a known cost,
+not a guess.
 
 ![Demo: a rate calculation with its tool call, a fact question with its source, the evaluation and ops pages](docs/img/demo.gif)
 
@@ -85,15 +106,10 @@ prompt treats documents as data, not instructions.
 
 **The rate limit can't be bypassed with a forged `X-Forwarded-For`.** Each proxy appends what it
 saw, so the client is the entry exactly N places from the right; whatever a client writes into
-the header stays on the left and is never read ([`ops/client_ip.py`](backend/app/ops/client_ip.py)):
-
-```python
-chain = forwarded_chain(xff_headers, peer) if trusted_hops > 0 else [peer]
-candidate = chain[-(trusted_hops + 1)] if len(chain) > trusted_hops else chain[0]
-```
-
-N was measured on the live host (3) from a log line that counts entries without recording
-addresses, then verified: 11 requests with 11 different fake headers, and the 11th got a 429.
+the header stays on the left and is never read
+([code](docs/technical-notes.md#cost-and-stability-m5)). N was measured on the live host (3) from
+a log line that counts entries without recording addresses, then verified: 11 requests with 11
+different fake headers, and the 11th got a 429.
 
 Also: secrets only in the host's dashboard (`sync: false` in [`render.yaml`](render.yaml)), a
 separate production API key in its own workspace with a spend limit, non-root containers, CORS
@@ -103,17 +119,8 @@ the token is unset, and a full-history secret scan (gitleaks, no findings).
 ### Stable
 
 **It fails closed when it can't check the budget.** If today's spend can't be read, the paid API
-isn't called ([`api/chat.py`](backend/app/api/chat.py)):
-
-```python
-try:
-    spent = store.spent_today_chf(settings.budget_timezone)
-except psycopg.Error as exc:
-    # Fail closed: without knowing the spend we do not call the paid API.
-    raise HTTPException(503, detail=UNAVAILABLE) from exc
-if spent >= settings.daily_budget_chf:
-    raise ApiError(503, "budget_exhausted", BUDGET_EXHAUSTED)
-```
+isn't called; the customer gets a 503 instead of an unbudgeted answer
+([code](docs/technical-notes.md#cost-and-stability-m5)).
 
 **Every request is bounded:** at most 5 LLM calls, 50,000 tokens and 45 s per question; the SDK
 retries with backoff on connection errors, 429 and 5xx, never on other 4xx; a blocked draft is
@@ -133,16 +140,9 @@ images run on every push.
 
 **Checks run cheapest first**, so a flood or a repeated question costs nothing: rate limit →
 answer cache → daily budget → input guardrails → model. Cache hits are free and are served even
-when the budget is used up. Only clean answers are cached
-([`ops/cache.py`](backend/app/ops/cache.py)):
-
-```python
-def is_cacheable(result: AgentResult) -> bool:
-    """Only answers the loop finished normally, with no guardrail trouble along the way."""
-    return result.stop_reason == "answered" and all(
-        e.type in _HARMLESS_EVENTS for e in result.guardrail_events
-    )
-```
+when the budget is used up. Only clean answers are cached: fallbacks, refusals and answers that
+needed a regeneration are always recomputed
+([code](docs/technical-notes.md#cost-and-stability-m5)).
 
 **Every answer knows its price.** Tokens × configured prices (checked against the official price
 list) are stored per request in USD and CHF with the exchange rate used, shown under each answer
@@ -157,41 +157,37 @@ deployment runs on free tiers.
 
 36 test cases × 3 runs per configuration against the real model, scored by rule-based checks:
 facts, citations, tool calls and arguments, refusals and handoffs, number grounding, answer
-language, formal "Sie" style. Cases include English questions on German-only documents, missing
-inputs, a prompt injection hidden in a document, and false-positive guards. Every raw result is
-saved with prompt version, model and git commit, and all configurations are rescored by the same
-checker ([`evals/report.md`](evals/report.md)).
-
-| Step | Change | All checks pass | Run cost |
-|---|---|---|---|
-| 1 | Prompt v2 (baseline) | 87.0 % | USD 0.096 |
-| 2 | Prompt v3: say "not covered" before a handoff, no names, always "Sie" | 87.0 % | USD 0.098 |
-| 3 | **Loop fix:** text written next to `handoff_to_advisor` becomes part of the answer | 95.4 % | USD 0.095 |
-| 4 | + name redaction in code (names removed before the LLM call) | 97.2 % | USD 0.097 |
-| 4′ | Step 4 rerun at the clean commit | **99.1 %** | USD 0.098 |
-| 5 | Live configuration: renamed company (prompt v4) + int8 ONNX embeddings | 98.1 % | USD 0.101 |
-
-| Metric | Step 1 | Step 4′ | Live (5) |
-|---|---|---|---|
-| Fact accuracy | 93.6 % | 100 % | 100 % |
-| Citation where required | 98.6 % | 100 % | 100 % |
-| "Not covered" stated before a handoff | 0 / 6 | 6 / 6 | 6 / 6 |
-| Refusal accuracy / tool-call accuracy | 100 % / 100 % | 100 % / 100 % | 100 % / 100 % |
-| Retrieval hit@5 (section) | 100 % | 100 % | 100 % |
-| Answer language matches the question | 96.3 % | 99.1 % | 99.1 % |
-| Latency p50 / p95 | 2.8 / 4.6 s | 2.6 / 4.3 s | 2.9 / 4.6 s |
-| Avg cost per request | USD 0.00094 | USD 0.00096 | USD 0.00099 |
+language, formal "Sie" style. The share of runs passing every check rose from 87.0 % to 99.1 %;
+the live configuration scored 98.1 %, within the run-to-run noise. The step-by-step table, all
+metrics and every failure are in [`evals/report.md`](evals/report.md).
 
 **The finding was a bug, not a prompt.** Prompt v3 asked the model to say a topic isn't covered
 before handing over to an advisor; the score didn't move and fact accuracy dropped five points.
 A small diagnostic run (USD 0.017) recorded the text the model writes *alongside* a tool call: in
 all 12 runs the real explanation, sometimes with a cited fact, sat next to the
 `handoff_to_advisor` call. The agent loop kept only the final turn's text, and in 10 of the 12
-that was just the contact details. Keeping that text (through the same output guardrails) brought +8.3 points, a
-change no prompt could have made.
+that was just the contact details. Keeping that text (through the same output guardrails)
+brought +8.3 points, a change no prompt could have made.
 
-Steps 4 and 4′ are the same configuration; their 2-run difference is the run-to-run noise at
-3 repeats, so differences of 1–2 points (including step 5) aren't improvements or regressions.
+## How I built it
+
+I wrote the spec ([`SPEC.md`](SPEC.md)): requirements, milestones M0–M8 and acceptance criteria.
+I then built it milestone by milestone with Claude Code as the coding agent. For each milestone I
+reviewed the agent's plan before any code was written, made the design decisions, approved every
+step that called the paid API or created cloud resources, and checked the results before they
+were committed. Some places where that review changed the outcome:
+
+- **Scope patterns.** I pushed back on broad input patterns such as a bare "should I" or "lohnt
+  sich", which would have refused harmless questions. The input check stays narrow; advice that
+  gets through is caught by the output check on the answer.
+- **Hybrid search.** Skipped on the evidence: with the agent's own search queries the right
+  section was in the top 5 every time, so a second index would have added complexity without a
+  measurable gain.
+- **The rate formula.** I required the formula to be checked independently: a worked example
+  recomputed outside the code, and a second test method that simulates the loan month by month
+  and must land exactly on the residual value.
+
+Every commit in the history is marked as co-authored by Claude.
 
 ## Design decisions
 

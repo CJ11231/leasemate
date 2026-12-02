@@ -82,6 +82,21 @@ Every `/chat` request goes through these checks, cheapest first (`backend/app/ap
 | 3 | Daily budget (sum of `cost_chf` since midnight Europe/Zurich) | `DAILY_BUDGET_CHF=0.50`, `BUDGET_TIMEZONE` | `503`, "Demo budget used up for today.", `{"code": "budget_exhausted"}` |
 | 4 | Agent loop; one row in `requests`; clean answers go into the cache | | |
 
+**Fail closed on the budget.** If today's spend can't be read, the paid API isn't called
+([`api/chat.py`](../backend/app/api/chat.py)):
+
+```python
+try:
+    spent = store.spent_today_chf(settings.budget_timezone)
+except psycopg.Error as exc:
+    # Fail closed: without knowing the spend we do not call the paid API.
+    log.error("could not read today's spend: %s", exc)
+    raise HTTPException(503, detail=UNAVAILABLE) from exc
+if spent >= settings.daily_budget_chf:
+    log.warning("daily budget used up: CHF %s of CHF %s", spent, settings.daily_budget_chf)
+    raise ApiError(503, "budget_exhausted", BUDGET_EXHAUSTED)
+```
+
 **Request log.** The `requests` table (created by the app on first use) holds one row per served
 request: redacted question, answer, language, stop reason, cache hit, model, prompt version,
 tokens, `cost_usd` (as billed: tokens x configured prices), `cost_chf` (x `USD_CHF_RATE`, stored
@@ -93,12 +108,30 @@ and over-budget requests are not stored (only a log line), so a flood cannot fil
 `pii_redacted` / `citation_exempt_clarification` are cached. Fallbacks, refusals, "not covered"
 handoffs and answers that needed a regeneration are always recomputed. The key uses the redacted
 text, and the model only ever sees redacted text, so a cached answer cannot leak personal data.
-Cache hits are free, so they are served even when the budget is used up.
+Cache hits are free, so they are served even when the budget is used up
+([`ops/cache.py`](../backend/app/ops/cache.py)):
+
+```python
+def is_cacheable(result: AgentResult) -> bool:
+    """Only answers the loop finished normally, with no guardrail trouble along the way."""
+    return result.stop_reason == "answered" and all(
+        e.type in _HARMLESS_EVENTS for e in result.guardrail_events
+    )
+```
 
 **Rate limiting behind proxies.** The client is identified by IP (IPv6 by its /64). Behind
 `TRUSTED_PROXY_HOPS=N` reverse proxies, the client is the entry N places from the right of
 `X-Forwarded-For + [TCP peer]`. Each proxy appends what it saw, so whatever the client writes into
-the header itself stays on the left and is never read. Spoofing the header cannot escape the limit.
+the header itself stays on the left and is never read. Spoofing the header cannot escape the limit
+([`ops/client_ip.py`](../backend/app/ops/client_ip.py)):
+
+```python
+chain = forwarded_chain(xff_headers, peer) if trusted_hops > 0 else [peer]
+# N proxies from the right. A shorter chain means a proxy sent no header; its leftmost entry
+# was still written by a proxy we trust, so taking it cannot be spoofed.
+candidate = chain[-(trusted_hops + 1)] if len(chain) > trusted_hops else chain[0]
+```
+
 uvicorn runs with `--no-proxy-headers` so this is the only place the header is parsed.
 docker-compose sets `N=1` (the frontend's nginx); on Render it is `N=3` (measured: see
 [Deployment](#deployment-m8)). N must match the deployment exactly, and the API
