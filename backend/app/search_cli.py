@@ -5,7 +5,7 @@ import argparse
 import psycopg
 
 from app.config import get_settings
-from app.rag.embedder import make_e5_embedder
+from app.rag.embedder import make_embedder
 from app.tools.search import SearchArgs, search_documents
 
 
@@ -16,7 +16,7 @@ def main() -> None:
     args = parser.parse_args()
 
     settings = get_settings()
-    embedder = make_e5_embedder(settings.embedding_model)
+    embedder = make_embedder(settings)
     with psycopg.connect(settings.database_url) as conn:
         hits = search_documents(SearchArgs(query=args.query, k=args.k), embedder, conn)
     for hit in hits:

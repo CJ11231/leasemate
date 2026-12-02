@@ -12,7 +12,7 @@ from app.agent.tools import ToolContext
 from app.config import get_settings
 from app.llm.factory import make_llm
 from app.logging_setup import setup_logging
-from app.rag.embedder import make_e5_embedder
+from app.rag.embedder import make_embedder
 from app.rag.store import SearchHit
 from app.tools.search import SearchArgs, search_documents
 
@@ -27,7 +27,7 @@ def main() -> None:
     settings = get_settings()
     setup_logging("WARNING")  # keep stdout for the JSON result
     llm = make_llm(settings)
-    embedder = make_e5_embedder(settings.embedding_model)
+    embedder = make_embedder(settings)
     with psycopg.connect(settings.database_url) as conn:
 
         def search(search_args: SearchArgs) -> list[SearchHit]:

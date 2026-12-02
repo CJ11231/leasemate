@@ -10,3 +10,5 @@ dist/
 .DS_Store
 .claude/settings.local.json
 .playwright-mcp/
+/models/
+.env.prod

@@ -1,11 +1,12 @@
 PY = backend/.venv/bin
 
-.PHONY: setup up down lint typecheck test test-model ingest search chat eval eval-retrieval eval-report audit frontend check
+.PHONY: setup up down lint typecheck test test-model ingest ingest-prod search chat eval eval-retrieval eval-report audit frontend check
 
 setup:
 	python3 -m venv backend/.venv
 	$(PY)/pip install --upgrade pip
-	$(PY)/pip install -e "backend[dev,embeddings]"
+	$(PY)/pip install -e "backend[dev,embeddings,embeddings-build,embeddings-torch]"
+	cd backend && .venv/bin/python -m app.rag.onnx_model
 	cd frontend && npm ci
 
 up:
@@ -23,13 +24,25 @@ typecheck:
 test:
 	cd backend && .venv/bin/pytest -q
 
-# Needs Postgres (make up) and the real embedding model (downloaded on first run).
+# Needs Postgres (make up), the ONNX model (make setup builds it) and the torch reference model
+# (downloaded on first run). EMBEDDING_BACKEND=torch make test-model runs the same tests on torch.
 test-model:
 	cd backend && .venv/bin/pytest -m model -s
 
 # Load data/docs into Postgres (safe to run repeatedly). Runs in the api container, like production.
 ingest:
 	docker compose run --rm api python -m app.ingest
+
+# Load data/docs into the PRODUCTION database (Neon). DATABASE_URL comes from the gitignored
+# .env.prod, never from the command line or this file. linux/amd64: the int8 model's vectors differ
+# slightly between ARM and x86 kernels (cosine ~0.99), so we embed on the architecture production
+# queries run on (Render is x86-64).
+ingest-prod:
+	@test -f .env.prod || (echo "create .env.prod with DATABASE_URL=<Neon connection string>" && exit 1)
+	docker build --platform linux/amd64 -t leasemate-api:amd64 backend
+	@set -a && . ./.env.prod && set +a && docker run --rm --platform linux/amd64 \
+		-e DATABASE_URL -e DOCS_DIR=/srv/data/docs -v "$(CURDIR)/data:/srv/data:ro" \
+		leasemate-api:amd64 python -m app.ingest
 
 # Try retrieval by hand: make search q="Was kostet ein Mehrkilometer?"
 search:

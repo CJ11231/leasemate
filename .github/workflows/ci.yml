@@ -36,7 +36,8 @@ jobs:
           python-version: "3.13"
           cache: pip
       - run: python -m pip install --upgrade pip
-      - run: pip install -e ".[dev]"
+      # embeddings: the runtime image's onnxruntime/sentencepiece/numpy, so pip-audit checks them too.
+      - run: pip install -e ".[dev,embeddings]"
       - run: ruff check .
       - run: ruff format --check .
       - run: mypy app tests

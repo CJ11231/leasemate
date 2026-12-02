@@ -9,8 +9,8 @@ import pytest
 
 from app.config import get_settings
 from app.ingest import ingest
-from app.rag.embedder import make_e5_embedder
-from app.rag.tokens import load_passage_token_counter
+from app.rag.embedder import make_embedder
+from app.rag.tokens import load_passage_token_counter, tokenizer_source
 from app.tools.search import SearchArgs, search_documents
 from tests.conftest import DOCS_DIR
 
@@ -40,8 +40,8 @@ def test_real_model_retrieval_hit_at_5(
     conn: psycopg.Connection, capsys: pytest.CaptureFixture[str]
 ) -> None:
     settings = get_settings()
-    embedder = make_e5_embedder(settings.embedding_model)
-    counter = load_passage_token_counter(settings.embedding_model)
+    embedder = make_embedder(settings)
+    counter = load_passage_token_counter(tokenizer_source(settings))
     ingest(
         conn,
         DOCS_DIR,

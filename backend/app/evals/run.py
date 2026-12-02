@@ -159,12 +159,12 @@ def main() -> None:
     parser.add_argument("--label", help="config name for the report, e.g. 'v3 + loop fix'")
     args = parser.parse_args()
 
-    # Imported here: they load torch / the DB driver, which the unit tests never need.
+    # Imported here: they load the embedding model / the DB driver, which the unit tests never need.
     import psycopg
 
     from app.llm.factory import make_llm
     from app.logging_setup import setup_logging
-    from app.rag.embedder import make_e5_embedder
+    from app.rag.embedder import make_embedder
     from app.tools.search import search_documents
 
     evals_dir = default_evals_dir()
@@ -182,7 +182,7 @@ def main() -> None:
     mode = "retrieval" if args.retrieval_only else "agent"
     commit = git_commit()
     started = datetime.now(UTC)
-    embedder = make_e5_embedder(settings.embedding_model)
+    embedder = make_embedder(settings)
     print(
         f"{mode} run: {len(cases)} cases x {1 if args.retrieval_only else args.repeats}, "
         f"prompt v{prompt[1]}, model {settings.llm_model}, commit {commit}"
@@ -228,6 +228,7 @@ def main() -> None:
         "retrieval_min_score": settings.retrieval_min_score,
         "redact_names": settings.redact_names,
         "embedding_model": settings.embedding_model,
+        "embedding_backend": settings.embedding_backend,
         "repeats": 1 if args.retrieval_only else args.repeats,
         "case_ids": [c.id for c in cases],
         "aborted_by_cost_cap": aborted,

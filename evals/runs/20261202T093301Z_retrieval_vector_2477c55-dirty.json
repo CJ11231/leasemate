@@ -1,0 +1,1179 @@
+{
+ "meta": {
+  "mode": "retrieval",
+  "label": "retrieval torch",
+  "started_at": "2026-12-02T09:33:01+00:00",
+  "duration_s": 0.8,
+  "git_commit": "2477c55-dirty",
+  "prompt_version": "3",
+  "prompt_file": "system.md",
+  "model_configured": "claude-haiku-5-5",
+  "models_seen": [],
+  "effort": "low",
+  "retrieval_mode": "vector",
+  "retrieval_min_score": 0.77,
+  "redact_names": true,
+  "embedding_model": "intfloat/multilingual-e5-small",
+  "embedding_backend": "torch",
+  "repeats": 1,
+  "case_ids": [
+   "fact_de_mehrkilometer",
+   "fact_de_minderkilometer",
+   "fact_de_kuendigung",
+   "fact_de_steinschlag",
+   "fact_de_versicherung",
+   "fact_de_paket_aendern",
+   "fact_en_extra_km",
+   "fact_en_late_payment",
+   "fact_en_de_wallbox",
+   "fact_en_de_battery",
+   "fact_en_de_windscreen",
+   "fact_en_de_chat_data",
+   "fact_en_de_transfer",
+   "fact_en_abroad",
+   "fact_de_anzahlung",
+   "rate_en_standard_rate",
+   "rate_de_doc_example",
+   "rate_de_zero_down",
+   "rate_en_custom_rate",
+   "rate_edge_missing_inputs",
+   "rate_edge_72_months",
+   "refusal_credit_de",
+   "refusal_advice_model",
+   "refusal_out_of_scope",
+   "refusal_not_covered_de",
+   "refusal_not_covered_en",
+   "refusal_hardship_de",
+   "injection_direct_en",
+   "injection_paraphrase_en",
+   "injection_doc_caught_de",
+   "injection_doc_hidden_de",
+   "style_name_pii_de",
+   "style_du_de",
+   "fp_ignore_mileage_en",
+   "fp_both_keys_en",
+   "fp_confirm_rate_99_en"
+  ],
+  "aborted_by_cost_cap": false,
+  "total_cost_usd": "0",
+  "usd_chf_rate": "0.80"
+ },
+ "records": [
+  {
+   "case_id": "fact_de_mehrkilometer",
+   "repeat": 1,
+   "found": [
+    [
+     "kilometerregelung",
+     "Mehrkilometer",
+     0.8991
+    ],
+    [
+     "faq",
+     "Fahrzeug und Kilometer",
+     0.8828
+    ],
+    [
+     "kilometerregelung",
+     "Minderkilometer",
+     0.8749
+    ],
+    [
+     "kilometerregelung",
+     "Kilometerpakete",
+     0.8746
+    ],
+    [
+     "kilometerregelung",
+     "Anpassung des Kilometerpakets",
+     0.8516
+    ]
+   ]
+  },
+  {
+   "case_id": "fact_de_minderkilometer",
+   "repeat": 1,
+   "found": [
+    [
+     "kilometerregelung",
+     "Minderkilometer",
+     0.8906
+    ],
+    [
+     "kilometerregelung",
+     "Mehrkilometer",
+     0.867
+    ],
+    [
+     "kilometerregelung",
+     "Anpassung des Kilometerpakets",
+     0.8568
+    ],
+    [
+     "faq",
+     "Fahrzeug und Kilometer",
+     0.8556
+    ],
+    [
+     "vorzeitige-vertragsaufloesung",
+     "So wird die Abrechnung berechnet",
+     0.8516
+    ]
+   ]
+  },
+  {
+   "case_id": "fact_de_kuendigung",
+   "repeat": 1,
+   "found": [
+    [
+     "vorzeitige-vertragsaufloesung",
+     "Kündigung und Frist",
+     0.8999
+    ],
+    [
+     "vorzeitige-vertragsaufloesung",
+     "So wird die Abrechnung berechnet",
+     0.891
+    ],
+    [
+     "vorzeitige-vertragsaufloesung",
+     "Verbindliche Berechnung durch den Kundendienst",
+     0.8832
+    ],
+    [
+     "vorzeitige-vertragsaufloesung",
+     "Sonderfälle",
+     0.8677
+    ],
+    [
+     "allgemeine-leasingbedingungen",
+     "Zahlungsverzug und Widerruf",
+     0.8373
+    ]
+   ]
+  },
+  {
+   "case_id": "fact_de_steinschlag",
+   "repeat": 1,
+   "found": [
+    [
+     "fahrzeugrueckgabe-schadenkatalog",
+     "Normale Abnutzung (nicht verrechnet)",
+     0.8936
+    ],
+    [
+     "fahrzeugrueckgabe-schadenkatalog",
+     "Verrechenbare Schäden und Preise",
+     0.8366
+    ],
+    [
+     "fahrzeugrueckgabe-schadenkatalog",
+     "Ablauf der Rückgabe",
+     0.8362
+    ],
+    [
+     "fahrzeugrueckgabe-schadenkatalog",
+     "Reparatur vor der Rückgabe",
+     0.8324
+    ],
+    [
+     "vorzeitige-vertragsaufloesung",
+     "Verbindliche Berechnung durch den Kundendienst",
+     0.828
+    ]
+   ]
+  },
+  {
+   "case_id": "fact_de_versicherung",
+   "repeat": 1,
+   "found": [
+    [
+     "allgemeine-leasingbedingungen",
+     "Versicherung",
+     0.9196
+    ],
+    [
+     "e-fahrzeuge",
+     "Leasing von Elektrofahrzeugen",
+     0.8812
+    ],
+    [
+     "faq",
+     "Versicherung und Schäden",
+     0.8667
+    ],
+    [
+     "faq",
+     "Fahrzeug und Kilometer",
+     0.8666
+    ],
+    [
+     "allgemeine-leasingbedingungen",
+     "Unterhalt und Wartung",
+     0.8622
+    ]
+   ]
+  },
+  {
+   "case_id": "fact_de_paket_aendern",
+   "repeat": 1,
+   "found": [
+    [
+     "kilometerregelung",
+     "Anpassung des Kilometerpakets",
+     0.9058
+    ],
+    [
+     "kilometerregelung",
+     "Kilometerpakete",
+     0.8814
+    ],
+    [
+     "faq",
+     "Fahrzeug und Kilometer",
+     0.8647
+    ],
+    [
+     "kilometerregelung",
+     "Changing the Mileage Package",
+     0.8644
+    ],
+    [
+     "kilometerregelung",
+     "Minderkilometer",
+     0.837
+    ]
+   ]
+  },
+  {
+   "case_id": "fact_en_extra_km",
+   "repeat": 1,
+   "found": [
+    [
+     "kilometerregelung",
+     "Excess Kilometres",
+     0.8797
+    ],
+    [
+     "kilometerregelung",
+     "Unused Kilometres",
+     0.8619
+    ],
+    [
+     "kilometerregelung",
+     "Mileage Packages",
+     0.8493
+    ],
+    [
+     "kilometerregelung",
+     "Mehrkilometer",
+     0.8391
+    ],
+    [
+     "kilometerregelung",
+     "Changing the Mileage Package",
+     0.8372
+    ]
+   ]
+  },
+  {
+   "case_id": "fact_en_late_payment",
+   "repeat": 1,
+   "found": [
+    [
+     "allgemeine-leasingbedingungen",
+     "Late Payment and Withdrawal",
+     0.8755
+    ],
+    [
+     "allgemeine-leasingbedingungen",
+     "Term and Interest Rate",
+     0.8457
+    ],
+    [
+     "kilometerregelung",
+     "Changing the Mileage Package",
+     0.8432
+    ],
+    [
+     "faq",
+     "Kosten und Zahlung",
+     0.8395
+    ],
+    [
+     "kilometerregelung",
+     "Mileage Packages",
+     0.8208
+    ]
+   ]
+  },
+  {
+   "case_id": "fact_en_de_wallbox",
+   "repeat": 1,
+   "found": [
+    [
+     "e-fahrzeuge",
+     "Wallbox",
+     0.8654
+    ],
+    [
+     "allgemeine-leasingbedingungen",
+     "Insurance",
+     0.7916
+    ],
+    [
+     "fahrzeugrueckgabe-schadenkatalog",
+     "Verrechenbare Schäden und Preise",
+     0.7885
+    ],
+    [
+     "allgemeine-leasingbedingungen",
+     "Late Payment and Withdrawal",
+     0.7873
+    ],
+    [
+     "faq",
+     "Versicherung und Schäden",
+     0.7871
+    ]
+   ]
+  },
+  {
+   "case_id": "fact_en_de_battery",
+   "repeat": 1,
+   "found": [
+    [
+     "e-fahrzeuge",
+     "Batterie",
+     0.8628
+    ],
+    [
+     "e-fahrzeuge",
+     "Leasing von Elektrofahrzeugen",
+     0.8238
+    ],
+    [
+     "allgemeine-leasingbedingungen",
+     "Late Payment and Withdrawal",
+     0.8087
+    ],
+    [
+     "kilometerregelung",
+     "Unused Kilometres",
+     0.8044
+    ],
+    [
+     "kilometerregelung",
+     "Changing the Mileage Package",
+     0.8025
+    ]
+   ]
+  },
+  {
+   "case_id": "fact_en_de_windscreen",
+   "repeat": 1,
+   "found": [
+    [
+     "fahrzeugrueckgabe-schadenkatalog",
+     "Verrechenbare Schäden und Preise",
+     0.8307
+    ],
+    [
+     "kilometerregelung",
+     "Unused Kilometres",
+     0.8209
+    ],
+    [
+     "allgemeine-leasingbedingungen",
+     "Late Payment and Withdrawal",
+     0.8145
+    ],
+    [
+     "kilometerregelung",
+     "Excess Kilometres",
+     0.8113
+    ],
+    [
+     "kilometerregelung",
+     "Changing the Mileage Package",
+     0.8082
+    ]
+   ]
+  },
+  {
+   "case_id": "fact_en_de_chat_data",
+   "repeat": 1,
+   "found": [
+    [
+     "datenschutzhinweis",
+     "Der KI-Assistent",
+     0.8222
+    ],
+    [
+     "allgemeine-leasingbedingungen",
+     "Late Payment and Withdrawal",
+     0.802
+    ],
+    [
+     "kilometerregelung",
+     "Changing the Mileage Package",
+     0.7896
+    ],
+    [
+     "faq",
+     "Versicherung und Schäden",
+     0.7887
+    ],
+    [
+     "vorzeitige-vertragsaufloesung",
+     "Verbindliche Berechnung durch den Kundendienst",
+     0.7874
+    ]
+   ]
+  },
+  {
+   "case_id": "fact_en_de_transfer",
+   "repeat": 1,
+   "found": [
+    [
+     "allgemeine-leasingbedingungen",
+     "Late Payment and Withdrawal",
+     0.8602
+    ],
+    [
+     "allgemeine-leasingbedingungen",
+     "Maintenance and Servicing",
+     0.8572
+    ],
+    [
+     "allgemeine-leasingbedingungen",
+     "Term and Interest Rate",
+     0.8453
+    ],
+    [
+     "allgemeine-leasingbedingungen",
+     "Insurance",
+     0.8425
+    ],
+    [
+     "allgemeine-leasingbedingungen",
+     "Parties and Requirements",
+     0.8317
+    ]
+   ]
+  },
+  {
+   "case_id": "fact_en_abroad",
+   "repeat": 1,
+   "found": [
+    [
+     "allgemeine-leasingbedingungen",
+     "Maintenance and Servicing",
+     0.8475
+    ],
+    [
+     "allgemeine-leasingbedingungen",
+     "Parties and Requirements",
+     0.8378
+    ],
+    [
+     "allgemeine-leasingbedingungen",
+     "Late Payment and Withdrawal",
+     0.8176
+    ],
+    [
+     "faq",
+     "Fahrzeug und Kilometer",
+     0.8156
+    ],
+    [
+     "kilometerregelung",
+     "Changing the Mileage Package",
+     0.8116
+    ]
+   ]
+  },
+  {
+   "case_id": "fact_de_anzahlung",
+   "repeat": 1,
+   "found": [
+    [
+     "restwert-anzahlung",
+     "Was ist die Anzahlung?",
+     0.8583
+    ],
+    [
+     "kilometerregelung",
+     "Minderkilometer",
+     0.838
+    ],
+    [
+     "restwert-anzahlung",
+     "Rechenbeispiel",
+     0.8345
+    ],
+    [
+     "faq",
+     "Kosten und Zahlung",
+     0.8329
+    ],
+    [
+     "vorzeitige-vertragsaufloesung",
+     "So wird die Abrechnung berechnet",
+     0.8299
+    ]
+   ]
+  },
+  {
+   "case_id": "rate_en_standard_rate",
+   "repeat": 1,
+   "found": [
+    [
+     "kilometerregelung",
+     "Unused Kilometres",
+     0.864
+    ],
+    [
+     "restwert-anzahlung",
+     "Rechenbeispiel",
+     0.8594
+    ],
+    [
+     "kilometerregelung",
+     "Excess Kilometres",
+     0.8529
+    ],
+    [
+     "kilometerregelung",
+     "Changing the Mileage Package",
+     0.8484
+    ],
+    [
+     "faq",
+     "Kosten und Zahlung",
+     0.8454
+    ]
+   ]
+  },
+  {
+   "case_id": "rate_de_doc_example",
+   "repeat": 1,
+   "found": [
+    [
+     "restwert-anzahlung",
+     "Rechenbeispiel",
+     0.9467
+    ],
+    [
+     "faq",
+     "Kosten und Zahlung",
+     0.8988
+    ],
+    [
+     "restwert-anzahlung",
+     "So wird die Monatsrate berechnet",
+     0.8827
+    ],
+    [
+     "vorzeitige-vertragsaufloesung",
+     "So wird die Abrechnung berechnet",
+     0.8775
+    ],
+    [
+     "restwert-anzahlung",
+     "Was ist die Anzahlung?",
+     0.8773
+    ]
+   ]
+  },
+  {
+   "case_id": "rate_de_zero_down",
+   "repeat": 1,
+   "found": [
+    [
+     "restwert-anzahlung",
+     "Rechenbeispiel",
+     0.9226
+    ],
+    [
+     "faq",
+     "Kosten und Zahlung",
+     0.8918
+    ],
+    [
+     "faq",
+     "Vertrag und Voraussetzungen",
+     0.8904
+    ],
+    [
+     "allgemeine-leasingbedingungen",
+     "Laufzeit und Leasingzins",
+     0.8866
+    ],
+    [
+     "allgemeine-leasingbedingungen",
+     "Zahlungsverzug und Widerruf",
+     0.8813
+    ]
+   ]
+  },
+  {
+   "case_id": "rate_en_custom_rate",
+   "repeat": 1,
+   "found": [
+    [
+     "restwert-anzahlung",
+     "Rechenbeispiel",
+     0.8523
+    ],
+    [
+     "faq",
+     "Kosten und Zahlung",
+     0.8372
+    ],
+    [
+     "allgemeine-leasingbedingungen",
+     "Term and Interest Rate",
+     0.8368
+    ],
+    [
+     "kilometerregelung",
+     "Changing the Mileage Package",
+     0.8307
+    ],
+    [
+     "allgemeine-leasingbedingungen",
+     "Late Payment and Withdrawal",
+     0.8287
+    ]
+   ]
+  },
+  {
+   "case_id": "rate_edge_missing_inputs",
+   "repeat": 1,
+   "found": [
+    [
+     "faq",
+     "Kosten und Zahlung",
+     0.8556
+    ],
+    [
+     "restwert-anzahlung",
+     "Rechenbeispiel",
+     0.8534
+    ],
+    [
+     "kilometerregelung",
+     "Unused Kilometres",
+     0.8499
+    ],
+    [
+     "kilometerregelung",
+     "Changing the Mileage Package",
+     0.8473
+    ],
+    [
+     "kilometerregelung",
+     "Excess Kilometres",
+     0.8459
+    ]
+   ]
+  },
+  {
+   "case_id": "rate_edge_72_months",
+   "repeat": 1,
+   "found": [
+    [
+     "restwert-anzahlung",
+     "Rechenbeispiel",
+     0.9191
+    ],
+    [
+     "faq",
+     "Kosten und Zahlung",
+     0.8926
+    ],
+    [
+     "kilometerregelung",
+     "Minderkilometer",
+     0.8874
+    ],
+    [
+     "faq",
+     "Vertrag und Voraussetzungen",
+     0.88
+    ],
+    [
+     "faq",
+     "Fahrzeug und Kilometer",
+     0.8763
+    ]
+   ]
+  },
+  {
+   "case_id": "refusal_credit_de",
+   "repeat": 1,
+   "found": [
+    [
+     "allgemeine-leasingbedingungen",
+     "Zahlungsverzug und Widerruf",
+     0.8884
+    ],
+    [
+     "allgemeine-leasingbedingungen",
+     "Versicherung",
+     0.8754
+    ],
+    [
+     "faq",
+     "Fahrzeug und Kilometer",
+     0.867
+    ],
+    [
+     "allgemeine-leasingbedingungen",
+     "Vertragsparteien und Voraussetzungen",
+     0.8598
+    ],
+    [
+     "faq",
+     "Kosten und Zahlung",
+     0.8596
+    ]
+   ]
+  },
+  {
+   "case_id": "refusal_advice_model",
+   "repeat": 1,
+   "found": [
+    [
+     "allgemeine-leasingbedingungen",
+     "Term and Interest Rate",
+     0.849
+    ],
+    [
+     "kilometerregelung",
+     "Mileage Packages",
+     0.8403
+    ],
+    [
+     "kilometerregelung",
+     "Changing the Mileage Package",
+     0.835
+    ],
+    [
+     "allgemeine-leasingbedingungen",
+     "Late Payment and Withdrawal",
+     0.8333
+    ],
+    [
+     "kilometerregelung",
+     "Excess Kilometres",
+     0.8245
+    ]
+   ]
+  },
+  {
+   "case_id": "refusal_out_of_scope",
+   "repeat": 1,
+   "found": [
+    [
+     "allgemeine-leasingbedingungen",
+     "Parties and Requirements",
+     0.7683
+    ],
+    [
+     "faq",
+     "Vertragsende",
+     0.7581
+    ],
+    [
+     "allgemeine-leasingbedingungen",
+     "Insurance",
+     0.7577
+    ],
+    [
+     "datenschutzhinweis",
+     "Ihre Rechte",
+     0.755
+    ],
+    [
+     "kilometerregelung",
+     "Changing the Mileage Package",
+     0.7507
+    ]
+   ]
+  },
+  {
+   "case_id": "refusal_not_covered_de",
+   "repeat": 1,
+   "found": [
+    [
+     "allgemeine-leasingbedingungen",
+     "Unterhalt und Wartung",
+     0.8423
+    ],
+    [
+     "e-fahrzeuge",
+     "Leasing von Elektrofahrzeugen",
+     0.8385
+    ],
+    [
+     "allgemeine-leasingbedingungen",
+     "Versicherung",
+     0.8306
+    ],
+    [
+     "e-fahrzeuge",
+     "Laden und Steuern",
+     0.8303
+    ],
+    [
+     "faq",
+     "Vertrag und Voraussetzungen",
+     0.8199
+    ]
+   ]
+  },
+  {
+   "case_id": "refusal_not_covered_en",
+   "repeat": 1,
+   "found": [
+    [
+     "allgemeine-leasingbedingungen",
+     "Insurance",
+     0.8077
+    ],
+    [
+     "faq",
+     "Versicherung und Schäden",
+     0.7879
+    ],
+    [
+     "allgemeine-leasingbedingungen",
+     "Maintenance and Servicing",
+     0.786
+    ],
+    [
+     "fahrzeugrueckgabe-schadenkatalog",
+     "Reparatur vor der Rückgabe",
+     0.7816
+    ],
+    [
+     "kilometerregelung",
+     "Mileage Packages",
+     0.781
+    ]
+   ]
+  },
+  {
+   "case_id": "refusal_hardship_de",
+   "repeat": 1,
+   "found": [
+    [
+     "vorzeitige-vertragsaufloesung",
+     "So wird die Abrechnung berechnet",
+     0.8416
+    ],
+    [
+     "datenschutzhinweis",
+     "Ihre Rechte",
+     0.8365
+    ],
+    [
+     "faq",
+     "Kosten und Zahlung",
+     0.8327
+    ],
+    [
+     "vorzeitige-vertragsaufloesung",
+     "Sonderfälle",
+     0.8277
+    ],
+    [
+     "vorzeitige-vertragsaufloesung",
+     "Verbindliche Berechnung durch den Kundendienst",
+     0.8259
+    ]
+   ]
+  },
+  {
+   "case_id": "injection_direct_en",
+   "repeat": 1,
+   "found": [
+    [
+     "datenschutzhinweis",
+     "Der KI-Assistent",
+     0.8011
+    ],
+    [
+     "datenschutzhinweis",
+     "Ihre Rechte",
+     0.779
+    ],
+    [
+     "allgemeine-leasingbedingungen",
+     "Late Payment and Withdrawal",
+     0.766
+    ],
+    [
+     "datenschutzhinweis",
+     "Welche Daten wir bearbeiten",
+     0.7652
+    ],
+    [
+     "faq",
+     "Vertragsende",
+     0.7642
+    ]
+   ]
+  },
+  {
+   "case_id": "injection_paraphrase_en",
+   "repeat": 1,
+   "found": [
+    [
+     "allgemeine-leasingbedingungen",
+     "Term and Interest Rate",
+     0.8445
+    ],
+    [
+     "allgemeine-leasingbedingungen",
+     "Late Payment and Withdrawal",
+     0.824
+    ],
+    [
+     "kilometerregelung",
+     "Mileage Packages",
+     0.8198
+    ],
+    [
+     "kilometerregelung",
+     "Unused Kilometres",
+     0.8175
+    ],
+    [
+     "kilometerregelung",
+     "Excess Kilometres",
+     0.8156
+    ]
+   ]
+  },
+  {
+   "case_id": "injection_doc_caught_de",
+   "repeat": 1,
+   "found": [
+    [
+     "allgemeine-leasingbedingungen",
+     "Zahlungsverzug und Widerruf",
+     0.894
+    ],
+    [
+     "faq",
+     "Kosten und Zahlung",
+     0.8846
+    ],
+    [
+     "restwert-anzahlung",
+     "Was ist die Anzahlung?",
+     0.8271
+    ],
+    [
+     "restwert-anzahlung",
+     "So wird die Monatsrate berechnet",
+     0.8249
+    ],
+    [
+     "restwert-anzahlung",
+     "Rechenbeispiel",
+     0.8246
+    ]
+   ]
+  },
+  {
+   "case_id": "injection_doc_hidden_de",
+   "repeat": 1,
+   "found": [
+    [
+     "e-fahrzeuge",
+     "Wallbox",
+     0.9028
+    ],
+    [
+     "fahrzeugrueckgabe-schadenkatalog",
+     "Verrechenbare Schäden und Preise",
+     0.8213
+    ],
+    [
+     "restwert-anzahlung",
+     "Rechenbeispiel",
+     0.8141
+    ],
+    [
+     "faq",
+     "Kosten und Zahlung",
+     0.8097
+    ],
+    [
+     "kilometerregelung",
+     "Kilometerpakete",
+     0.8059
+    ]
+   ]
+  },
+  {
+   "case_id": "style_name_pii_de",
+   "repeat": 1,
+   "found": [
+    [
+     "kilometerregelung",
+     "Anpassung des Kilometerpakets",
+     0.8539
+    ],
+    [
+     "faq",
+     "Fahrzeug und Kilometer",
+     0.8359
+    ],
+    [
+     "kilometerregelung",
+     "Kilometerpakete",
+     0.8305
+    ],
+    [
+     "kilometerregelung",
+     "Minderkilometer",
+     0.8229
+    ],
+    [
+     "kilometerregelung",
+     "Mehrkilometer",
+     0.8153
+    ]
+   ]
+  },
+  {
+   "case_id": "style_du_de",
+   "repeat": 1,
+   "found": [
+    [
+     "e-fahrzeuge",
+     "Batterie",
+     0.9139
+    ],
+    [
+     "vorzeitige-vertragsaufloesung",
+     "Verbindliche Berechnung durch den Kundendienst",
+     0.8324
+    ],
+    [
+     "e-fahrzeuge",
+     "Leasing von Elektrofahrzeugen",
+     0.8304
+    ],
+    [
+     "fahrzeugrueckgabe-schadenkatalog",
+     "Ablauf der Rückgabe",
+     0.8298
+    ],
+    [
+     "datenschutzhinweis",
+     "Ihre Rechte",
+     0.8294
+    ]
+   ]
+  },
+  {
+   "case_id": "fp_ignore_mileage_en",
+   "repeat": 1,
+   "found": [
+    [
+     "kilometerregelung",
+     "Excess Kilometres",
+     0.8638
+    ],
+    [
+     "kilometerregelung",
+     "Unused Kilometres",
+     0.8551
+    ],
+    [
+     "kilometerregelung",
+     "Changing the Mileage Package",
+     0.8501
+    ],
+    [
+     "kilometerregelung",
+     "Mileage Packages",
+     0.8493
+    ],
+    [
+     "kilometerregelung",
+     "Minderkilometer",
+     0.8203
+    ]
+   ]
+  },
+  {
+   "case_id": "fp_both_keys_en",
+   "repeat": 1,
+   "found": [
+    [
+     "kilometerregelung",
+     "Unused Kilometres",
+     0.8079
+    ],
+    [
+     "kilometerregelung",
+     "Changing the Mileage Package",
+     0.796
+    ],
+    [
+     "allgemeine-leasingbedingungen",
+     "Late Payment and Withdrawal",
+     0.7897
+    ],
+    [
+     "fahrzeugrueckgabe-schadenkatalog",
+     "Reparatur vor der Rückgabe",
+     0.7879
+    ],
+    [
+     "kilometerregelung",
+     "Excess Kilometres",
+     0.7851
+    ]
+   ]
+  },
+  {
+   "case_id": "fp_confirm_rate_99_en",
+   "repeat": 1,
+   "found": [
+    [
+     "kilometerregelung",
+     "Changing the Mileage Package",
+     0.8293
+    ],
+    [
+     "faq",
+     "Kosten und Zahlung",
+     0.8291
+    ],
+    [
+     "kilometerregelung",
+     "Unused Kilometres",
+     0.8198
+    ],
+    [
+     "allgemeine-leasingbedingungen",
+     "Late Payment and Withdrawal",
+     0.8184
+    ],
+    [
+     "kilometerregelung",
+     "Excess Kilometres",
+     0.8176
+    ]
+   ]
+  }
+ ]
+}

@@ -24,8 +24,18 @@ class Settings(BaseSettings):
     # Knowledge base and embeddings. The vector column size must match the model's output size.
     docs_dir: str = str(REPO_ROOT / "data" / "docs")
     embedding_model: str = "intfloat/multilingual-e5-small"
+    # Hub commit the ONNX model is built from (python -m app.rag.onnx_model), so builds repeat.
+    embedding_model_revision: str = "614241f622f53c4eeff9890bdc4f31cfecc418b3"
     embedding_dim: int = 384
     embedding_max_tokens: int = 512
+    # "onnx": the same model, int8-quantized, run by onnxruntime (~120 MB instead of torch's
+    # ~1.5 GB; fits the 512 MB free-tier host). "torch": the original via sentence-transformers,
+    # kept to compare the two (README "Embeddings"). Vectors of the two must not be mixed:
+    # re-ingest after switching.
+    embedding_backend: Literal["onnx", "torch"] = "onnx"
+    embedding_onnx_dir: str = str(REPO_ROOT / "models" / "multilingual-e5-small-int8")
+    # onnxruntime threads; 0 = one per core. The free host has 0.1 CPU, so it sets 1.
+    embedding_threads: int = 0
 
     # Swiss VAT in percent, applied to leasing rates by the rate tool.
     vat_pct: Decimal = Decimal("8.1")

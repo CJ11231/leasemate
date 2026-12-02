@@ -10,9 +10,9 @@ import psycopg
 from app.config import get_settings
 from app.logging_setup import setup_logging
 from app.rag.chunking import Chunk, load_chunks
-from app.rag.embedder import Embedder, make_e5_embedder
+from app.rag.embedder import Embedder, make_embedder
 from app.rag.store import count_chunks, delete_missing, ensure_schema, replace_doc
-from app.rag.tokens import find_oversize, load_passage_token_counter
+from app.rag.tokens import find_oversize, load_passage_token_counter, tokenizer_source
 
 log = logging.getLogger("leasemate")
 
@@ -62,8 +62,8 @@ def ingest(
 def main() -> None:
     settings = get_settings()
     setup_logging(settings.log_level)
-    embedder = make_e5_embedder(settings.embedding_model)
-    counter = load_passage_token_counter(settings.embedding_model)
+    embedder = make_embedder(settings)
+    counter = load_passage_token_counter(tokenizer_source(settings))
     # autocommit: each `conn.transaction()` block is then a real transaction.
     with psycopg.connect(settings.database_url, autocommit=True) as conn:
         total = ingest(

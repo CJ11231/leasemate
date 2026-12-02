@@ -34,7 +34,7 @@ from app.ops.cache import TTLCache, cache_key, is_cacheable
 from app.ops.client_ip import client_key
 from app.ops.rate_limit import SlidingWindowLimiter
 from app.ops.requests_log import RequestRecord, RequestStore
-from app.rag.embedder import Embedder, make_e5_embedder
+from app.rag.embedder import Embedder, make_embedder
 from app.rag.store import SearchHit
 from app.tools.search import SearchArgs, search_documents
 
@@ -65,7 +65,7 @@ def _llm() -> LLMClient:
 @lru_cache
 def _embedder() -> Embedder:
     # Loaded on the first chat request, not at import time: it takes a few seconds.
-    return make_e5_embedder(get_settings().embedding_model)
+    return make_embedder(get_settings())
 
 
 # One limiter and one cache per process. Tests reset them with cache_clear().
