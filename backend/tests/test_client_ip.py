@@ -1,5 +1,7 @@
 """Client identity for rate limiting: X-Forwarded-For is trusted exactly `trusted_hops` deep."""
 
+import logging
+
 import pytest
 
 from app.ops.client_ip import client_key, forwarded_chain
@@ -67,3 +69,12 @@ def test_ipv4_mapped_ipv6_is_the_ipv4_client() -> None:
 
 def test_a_non_ip_peer_is_used_as_is() -> None:
     assert client_key("testclient", [], trusted_hops=0) == "testclient"
+
+
+def test_debug_log_counts_forwarded_entries_without_addresses(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    with caplog.at_level(logging.DEBUG, logger="leasemate"):
+        client_key("10.0.0.2", ["203.0.113.7, 10.0.0.1"], trusted_hops=0)
+    assert "2 X-Forwarded-For entries, trusted hops 0" in caplog.text
+    assert "203.0.113.7" not in caplog.text and "10.0.0" not in caplog.text

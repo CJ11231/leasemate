@@ -51,7 +51,15 @@ export type ChatResponse =
   | { ok: true; result: AgentResult }
   | { ok: false; kind: ChatErrorKind; retryAfterS?: number };
 
-const API = "/api";
+// Same origin ("/api", proxied by Vite in dev and nginx in Docker) unless the build sets
+// VITE_API_URL: in production the static site calls the API host directly (CORS allows it).
+const API = import.meta.env.VITE_API_URL ?? "/api";
+
+// The free API host sleeps after 15 idle minutes and needs about a minute to wake up. Pinging
+// /health when the page opens starts that while the visitor is still reading or typing.
+export function wakeApi(): void {
+  fetch(`${API}/health`).catch(() => undefined);
+}
 
 export async function askChat(message: string): Promise<ChatResponse> {
   let response: Response;

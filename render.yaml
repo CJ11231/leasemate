@@ -1,0 +1,74 @@
+# Render Blueprint: the live demo (README "Deployment"). Two free services, Frankfurt region.
+# Secrets are declared with `sync: false`: Render asks for them when the Blueprint is created and
+# they never appear in this file. Postgres + pgvector runs on Neon (DATABASE_URL), not on Render.
+services:
+  # FastAPI backend, built from backend/Dockerfile (int8 ONNX embedder, fits the 512 MB plan).
+  - type: web
+    runtime: docker
+    name: leasemate-api
+    plan: free
+    region: frankfurt
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    # Liveness only: /ready also checks the database, and Neon's free compute sleeps when idle.
+    healthCheckPath: /health
+    autoDeployTrigger: commit
+    buildFilter:
+      paths:
+        - backend/**
+    envVars:
+      # --- secrets, entered in the dashboard ---
+      - key: ANTHROPIC_API_KEY # key from the Anthropic workspace "leasemate-prod" (own spend limit)
+        sync: false
+      - key: DATABASE_URL # Neon, direct (non-pooled) connection string with sslmode=require
+        sync: false
+      - key: OPS_TOKEN # bearer token for the ops page
+        sync: false
+      # --- known only after the first deploy (the static site's URL / the measured hop count) ---
+      - key: CORS_ORIGINS # e.g. https://leasemate.onrender.com (exact origin, no trailing slash)
+        sync: false
+      - key: TRUSTED_PROXY_HOPS # measured after deploy (README "Rate limiting behind proxies")
+        sync: false
+      # --- plain settings ---
+      - key: DAILY_BUDGET_CHF
+        value: "0.50"
+      - key: USD_CHF_RATE # check on deploy day; every request row stores the rate it used
+        sync: false
+      - key: EMBEDDING_THREADS # the free plan has 0.1 CPU
+        value: "1"
+      - key: LOG_LEVEL
+        value: INFO
+
+  # React frontend as a static site (CDN, does not sleep). Calls the API cross-origin.
+  - type: web
+    runtime: static
+    name: leasemate
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+    autoDeployTrigger: commit
+    buildFilter:
+      paths:
+        - frontend/**
+    envVars:
+      - key: VITE_API_URL # the API service's URL, e.g. https://leasemate-api.onrender.com
+        sync: false
+    # Same caching rules as frontend/nginx.conf: index.html revalidated on every load, hashed
+    # assets cached for a year.
+    headers:
+      - path: /index.html
+        name: Cache-Control
+        value: no-cache
+      - path: /
+        name: Cache-Control
+        value: no-cache
+      - path: /assets/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin

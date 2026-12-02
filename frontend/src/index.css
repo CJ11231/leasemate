@@ -398,6 +398,12 @@ button.ghost {
   color: var(--ink-2);
 }
 
+.thinking .waking {
+  display: block;
+  margin-top: 0.35rem;
+  max-width: 34rem;
+}
+
 .dots {
   display: inline-block;
   width: 0.55rem;

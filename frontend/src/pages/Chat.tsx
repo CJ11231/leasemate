@@ -81,11 +81,7 @@ export default function Chat({ s }: { s: Strings }) {
                     : ""}
                 </div>
               )}
-              {!turn.result && !turn.error && (
-                <p className="thinking" aria-live="polite">
-                  <span className="dots" aria-hidden="true" /> {s.thinking}
-                </p>
-              )}
+              {!turn.result && !turn.error && <Thinking s={s} />}
             </div>
           </div>
         ))}
@@ -123,5 +119,22 @@ export default function Chat({ s }: { s: Strings }) {
         </div>
       </form>
     </div>
+  );
+}
+
+// After a few seconds without an answer, say why: usually the sleeping demo server waking up.
+const SLOW_AFTER_MS = 8000;
+
+function Thinking({ s }: { s: Strings }) {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setSlow(true), SLOW_AFTER_MS);
+    return () => clearTimeout(timer);
+  }, []);
+  return (
+    <p className="thinking" aria-live="polite">
+      <span className="dots" aria-hidden="true" /> {s.thinking}
+      {slow && <span className="muted small waking">{s.waking}</span>}
+    </p>
   );
 }

@@ -24,6 +24,8 @@ const de = {
   placeholder: "Ihre Frage … (Enter sendet, Shift+Enter für neue Zeile)",
   send: "Senden",
   thinking: "Suche in den Unterlagen …",
+  waking:
+    "Der Demo-Server schläft nach 15 Minuten ohne Anfragen und braucht rund eine Minute zum Aufwachen. Die nächsten Antworten kommen schneller.",
   you: "Sie",
   assistant: "LeaseMate",
   sources: "Quellen",
@@ -123,6 +125,8 @@ const en: Strings = {
   placeholder: "Your question … (Enter sends, Shift+Enter for a new line)",
   send: "Send",
   thinking: "Searching the documents …",
+  waking:
+    "The demo server sleeps after 15 idle minutes and takes about a minute to wake up. The next answers will be faster.",
   you: "You",
   assistant: "LeaseMate",
   sources: "Sources",

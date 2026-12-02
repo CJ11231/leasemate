@@ -27,6 +27,13 @@ def forwarded_chain(xff_headers: list[str], peer: str) -> list[str]:
 
 def client_key(peer: str, xff_headers: list[str], trusted_hops: int) -> str:
     """The rate-limit key for one request: an IPv4 address or an IPv6 /64 network."""
+    # To find N for a new host: with LOG_LEVEL=DEBUG, one request without the header shows how
+    # many entries the host's proxies add (N = that count). Counts only, never addresses.
+    log.debug(
+        "client ip: %d X-Forwarded-For entries, trusted hops %d",
+        len(forwarded_chain(xff_headers, peer)) - 1,
+        trusted_hops,
+    )
     chain = forwarded_chain(xff_headers, peer) if trusted_hops > 0 else [peer]
     # N proxies from the right. A shorter chain means a proxy sent no header; its leftmost entry
     # was still written by a proxy we trust, so taking it cannot be spoofed.
