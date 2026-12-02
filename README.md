@@ -12,10 +12,9 @@
 >   first request takes about a minute)
 > - **Solo project**, built with Claude Code as the coding agent ([how](#how-i-built-it))
 
-A bilingual (German/English) AI assistant for a fictional Swiss car-leasing company. It answers
-questions from the company's contract documents with citations, works out monthly rates with a
-tested calculator instead of letting the model do arithmetic, and passes anything involving
-credit decisions or financial advice to a human advisor. It runs as a small production-style
+It answers questions from the company's contract documents with citations, works out monthly
+rates with a tested calculator instead of letting the model do arithmetic, and passes anything
+involving credit decisions or financial advice to a human advisor. It runs as a small production-style
 service: guardrails before and after the model, a daily spend cap, rate limiting, an answer
 cache, a request log with cost per answer, an ops dashboard and an evaluation suite that found
 and measured a real bug.
@@ -180,9 +179,8 @@ were committed. Some places where that review changed the outcome:
 - **Scope patterns.** I pushed back on broad input patterns such as a bare "should I" or "lohnt
   sich", which would have refused harmless questions. The input check stays narrow; advice that
   gets through is caught by the output check on the answer.
-- **Hybrid search.** Skipped on the evidence: with the agent's own search queries the right
-  section was in the top 5 every time, so a second index would have added complexity without a
-  measurable gain.
+- **Hybrid search.** Skipped because the retrieval data showed no gain
+  ([reasoning](#design-decisions)).
 - **The rate formula.** I required the formula to be checked independently: a worked example
   recomputed outside the code, and a second test method that simulates the loan month by month
   and must land exactly on the residual value.
