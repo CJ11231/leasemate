@@ -28,24 +28,25 @@ psycopg and the Anthropic SDK, plus onnxruntime, sentencepiece and numpy for emb
 ## Architecture
 
 ```mermaid
-flowchart LR
+flowchart TB
     user(["Browser"]) --> site["Static site<br/>React + TypeScript"]
     user -- "POST /chat" --> rl
+    ops(["Ops page"]) -- "GET /ops/summary<br/>Bearer token" --> api
+    llm["Claude Haiku 5.5"]
 
     subgraph api["FastAPI (Docker, 512 MB)"]
-        direction LR
+        direction TB
         rl["Rate limit"] --> cache["Answer cache"] --> budget["Daily budget"] --> gin["Input guardrails<br/>length, PII, injection, scope"]
         gin --> loop["Agent loop<br/>max 5 LLM calls, 45 s"]
         loop --> gout["Output guardrails<br/>number grounding, citations, scope"]
         loop <--> tools["Tools<br/>search_documents<br/>calculate_leasing_rate<br/>handoff_to_advisor"]
     end
 
-    loop <--> llm["Claude Haiku 5.5"]
+    llm <--> loop
     tools --> emb["e5-small int8<br/>local embeddings"]
     tools <--> db[("Postgres + pgvector<br/>chunks, requests")]
     gout --> log["Request log<br/>tokens, cost, latency, events"]
     log --> db
-    ops(["Ops page"]) -- "GET /ops/summary<br/>Bearer token" --> api
 ```
 
 The model only decides *what* to do: which documents to search, which tool to call with which
