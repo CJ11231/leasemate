@@ -36,6 +36,9 @@ class Settings(BaseSettings):
     embedding_onnx_dir: str = str(REPO_ROOT / "models" / "multilingual-e5-small-int8")
     # onnxruntime threads; 0 = one per core. The free host has 0.1 CPU, so it sets 1.
     embedding_threads: int = 0
+    # Load the embedding model in the background at startup instead of on the first question
+    # (~15 s on a 0.1-CPU host). On in the Docker image; off by default so tests never load it.
+    embedding_preload: bool = False
 
     # Swiss VAT in percent, applied to leasing rates by the rate tool.
     vat_pct: Decimal = Decimal("8.1")

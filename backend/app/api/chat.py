@@ -10,6 +10,7 @@ Order of checks (cheapest first, M5):
 import hashlib
 import logging
 import math
+import threading
 import time
 from collections.abc import Iterator
 from decimal import Decimal
@@ -62,10 +63,33 @@ def _llm() -> LLMClient:
     return make_llm(get_settings())
 
 
-@lru_cache
+_EMBEDDER_LOCK = threading.Lock()
+
+
 def _embedder() -> Embedder:
-    # Loaded on the first chat request, not at import time: it takes a few seconds.
+    """The process's one embedder. Loaded on first use, not at import time (it takes seconds).
+
+    The lock matters with preloading: a question that arrives while the startup thread is still
+    loading waits for that load instead of starting a second one (twice the memory on 512 MB).
+    """
+    with _EMBEDDER_LOCK:
+        return _load_embedder()
+
+
+@lru_cache
+def _load_embedder() -> Embedder:
     return make_embedder(get_settings())
+
+
+def preload_embedder() -> None:
+    """Startup thread (EMBEDDING_PRELOAD): warm the model so the first visitor doesn't wait."""
+    started = time.perf_counter()
+    try:
+        _embedder()
+    except Exception:  # never crash the server; the first question will retry and log it
+        log.exception("embedder preload failed")
+        return
+    log.info("embedder preloaded in %.1f s", time.perf_counter() - started)
 
 
 # One limiter and one cache per process. Tests reset them with cache_clear().

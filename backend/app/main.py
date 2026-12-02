@@ -1,6 +1,8 @@
 import logging
+import threading
 import uuid
-from collections.abc import Awaitable, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
@@ -14,7 +16,17 @@ settings = get_settings()
 setup_logging(settings.log_level)
 log = logging.getLogger("leasemate")
 
-app = FastAPI(title="LeaseMate API")
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    # In a thread, so the server accepts requests (health checks, the page's wake-up ping)
+    # while the model loads.
+    if settings.embedding_preload:
+        threading.Thread(target=chat.preload_embedder, name="embedder-preload", daemon=True).start()
+    yield
+
+
+app = FastAPI(title="LeaseMate API", lifespan=lifespan)
 app.add_exception_handler(ApiError, api_error_handler)
 app.add_middleware(
     CORSMiddleware,

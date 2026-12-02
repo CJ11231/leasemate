@@ -25,7 +25,7 @@ RUN python /usr/local/bin/reqs.py embeddings > /tmp/req.txt \
     && pip install -r /tmp/req.txt && rm /tmp/req.txt /usr/local/bin/reqs.py
 
 COPY --from=model /opt/model /opt/model
-ENV EMBEDDING_BACKEND=onnx EMBEDDING_ONNX_DIR=/opt/model
+ENV EMBEDDING_BACKEND=onnx EMBEDDING_ONNX_DIR=/opt/model EMBEDDING_PRELOAD=true
 
 # Never run as root inside the container.
 RUN useradd --system --uid 10001 appuser
