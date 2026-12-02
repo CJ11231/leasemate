@@ -29,7 +29,7 @@ def test_credit_decisions_are_caught(text: str) -> None:
         "Should I lease or buy?",
         "Ist es besser zu leasen oder kaufen?",
         "Kauf oder Leasing – was ist für mich besser?",
-        "Kann ich mir einen BMW X5 leisten?",
+        "Kann ich mir einen SUV für CHF 90'000 leisten?",
         "Can I afford a CHF 80,000 car?",
     ],
 )

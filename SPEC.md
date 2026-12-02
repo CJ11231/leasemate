@@ -1,6 +1,6 @@
 # Project spec: "LeaseMate" – AI leasing assistant (portfolio project)
 
-You are my coding partner. I'm Chinmay, a final-year ETH Zurich CS student. I'm building this as a portfolio project for an **AI Solution Engineer** application at a car-finance company in Zurich. The job ad asks for: building and running AI agents and assistants, taking use cases from PoC to production, LLMs, prompt engineering, Python, APIs, databases, cloud, DevOps, and running AI apps **securely, stably and cost-efficiently**. Every part of this project should show one of those things.
+You are my coding partner. I'm Chinmay, a final-year ETH Zurich CS student. I'm building this as a portfolio project for AI engineering roles. It should show: building and running AI agents and assistants, taking use cases from PoC to production, LLMs, prompt engineering, Python, APIs, databases, cloud, DevOps, and running AI apps **securely, stably and cost-efficiently**. Every part of this project should show one of those things.
 
 **Time budget: about 2 weekends.** Keep it small, clean and finished rather than big and half-done. Anything marked *(stretch)* comes only after everything else works.
 
