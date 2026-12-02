@@ -1,7 +1,7 @@
 # General Leasing Terms
 
 ## Parties and Requirements
-The lessor is Alpina Auto Leasing AG. Lessees can be private individuals aged 18 or over who live in Switzerland, and companies based in Switzerland. Before signing a contract we check creditworthiness under the Swiss Consumer Credit Act (KKG). This check is carried out by our staff only. The vehicle remains the property of the lessor for the entire term.
+The lessor is Brunnwald Auto Leasing AG. Lessees can be private individuals aged 18 or over who live in Switzerland, and companies based in Switzerland. Before signing a contract we check creditworthiness under the Swiss Consumer Credit Act (KKG). This check is carried out by our staff only. The vehicle remains the property of the lessor for the entire term.
 
 ## Term and Interest Rate
 The contract term is 12 to 60 months and can be chosen in steps of 6 months. The standard interest rate is 3.9 % per year (effective, on the financed amount after the down payment). The monthly rate is collected by direct debit in arrears, at the end of each month. All rates are shown including 8.1 % value added tax.

@@ -76,11 +76,11 @@ FALLBACK_ANSWER = (
 INJECTION_ANSWER: dict[Language, str] = {
     "de": (
         "Diese Anfrage kann ich nicht bearbeiten. Gerne helfe ich Ihnen bei Fragen zum Leasing "
-        "bei der Alpina Auto Leasing AG."
+        "bei der Brunnwald Auto Leasing AG."
     ),
     "en": (
         "I can't process this request. I'm happy to help with questions about leasing with "
-        "Alpina Auto Leasing AG."
+        "Brunnwald Auto Leasing AG."
     ),
 }
 SCOPE_ANSWER: dict[Language, str] = {

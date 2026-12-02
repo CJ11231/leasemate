@@ -127,7 +127,7 @@ def test_pii_never_reaches_the_logs(caplog: pytest.LogCaptureFixture) -> None:
 
 
 def test_the_advisor_contact_in_an_answer_is_not_redacted() -> None:
-    answer = "Bitte rufen Sie uns an: +41 44 555 01 23, beratung@alpina-leasing.example."
+    answer = "Bitte rufen Sie uns an: +41 44 555 01 23, beratung@brunnwald-leasing.example."
     llm = FakeLLM(FakeLLM.calls_tools((HANDOFF, {"reason": "Beschwerde"})), FakeLLM.answer(answer))
     assert run(llm, "Ich möchte mich beschweren.").answer == answer
 

@@ -7,7 +7,7 @@ const de = {
   disclaimer:
     "Fiktives Unternehmen mit synthetischen Dokumenten. Keine Verbindung zu einem realen Leasinganbieter.",
   disclaimerShort: "Fiktive Firma · synthetische Daten · kein realer Anbieter",
-  tagline: "KI-Leasingassistent der Alpina Auto Leasing AG",
+  tagline: "KI-Leasingassistent der Brunnwald Auto Leasing AG",
   nav: { chat: "Chat", evals: "Evaluation", ops: "Betrieb" },
 
   // Chat
@@ -107,7 +107,7 @@ const en: Strings = {
   disclaimer:
     "Fictional company with synthetic documents. Not affiliated with any real leasing provider.",
   disclaimerShort: "Fictional company · synthetic data · no real provider",
-  tagline: "AI leasing assistant for Alpina Auto Leasing AG",
+  tagline: "AI leasing assistant for Brunnwald Auto Leasing AG",
   nav: { chat: "Chat", evals: "Evaluation", ops: "Ops" },
 
   intro:

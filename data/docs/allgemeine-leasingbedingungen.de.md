@@ -1,7 +1,7 @@
 # Allgemeine Leasingbedingungen
 
 ## Vertragsparteien und Voraussetzungen
-Leasinggeberin ist die Alpina Auto Leasing AG. Leasingnehmer können Privatpersonen ab 18 Jahren mit Wohnsitz in der Schweiz sowie Unternehmen mit Sitz in der Schweiz sein. Vor Vertragsabschluss prüfen wir die Kreditfähigkeit gemäss Konsumkreditgesetz (KKG). Die Prüfung erfolgt ausschliesslich durch unsere Mitarbeitenden. Das Fahrzeug bleibt während der gesamten Laufzeit Eigentum der Leasinggeberin.
+Leasinggeberin ist die Brunnwald Auto Leasing AG. Leasingnehmer können Privatpersonen ab 18 Jahren mit Wohnsitz in der Schweiz sowie Unternehmen mit Sitz in der Schweiz sein. Vor Vertragsabschluss prüfen wir die Kreditfähigkeit gemäss Konsumkreditgesetz (KKG). Die Prüfung erfolgt ausschliesslich durch unsere Mitarbeitenden. Das Fahrzeug bleibt während der gesamten Laufzeit Eigentum der Leasinggeberin.
 
 ## Laufzeit und Leasingzins
 Die Vertragslaufzeit beträgt 12 bis 60 Monate und kann in Schritten von 6 Monaten gewählt werden. Der Standardzinssatz beträgt 3.9 % pro Jahr (effektiv, auf den Finanzierungsbetrag nach Abzug der Anzahlung). Die Monatsrate wird nachschüssig, jeweils am Monatsende, per Lastschrift eingezogen. Alle Raten werden inklusive 8.1 % Mehrwertsteuer ausgewiesen.

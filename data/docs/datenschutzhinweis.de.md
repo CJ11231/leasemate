@@ -1,7 +1,7 @@
 # Datenschutzhinweis
 
 ## Verantwortliche und Kontakt
-Verantwortlich für die Datenbearbeitung ist die Alpina Auto Leasing AG. Unsere Datenschutzberaterin erreichen Sie unter datenschutz@alpina-leasing.example. Wir bearbeiten Personendaten nach dem Schweizer Datenschutzgesetz (DSG). Die Daten werden in der Schweiz oder im Europäischen Wirtschaftsraum gespeichert.
+Verantwortlich für die Datenbearbeitung ist die Brunnwald Auto Leasing AG. Unsere Datenschutzberaterin erreichen Sie unter datenschutz@brunnwald-leasing.example. Wir bearbeiten Personendaten nach dem Schweizer Datenschutzgesetz (DSG). Die Daten werden in der Schweiz oder im Europäischen Wirtschaftsraum gespeichert.
 
 ## Welche Daten wir bearbeiten
 Für den Leasingvertrag bearbeiten wir Stammdaten (Name, Adresse, Kontaktdaten), Angaben zur Kreditfähigkeit, Vertrags- und Zahlungsdaten sowie Fahrzeugdaten. Vertragsdaten bewahren wir 10 Jahre nach Vertragsende auf, weil das Gesetz es verlangt.

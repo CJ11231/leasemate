@@ -33,7 +33,7 @@ TOOLS: list[ToolSpec] = [
     ToolSpec(
         name=SEARCH,
         description=(
-            "Search Alpina Auto Leasing's documents (leasing terms, mileage, early termination, "
+            "Search Brunnwald Auto Leasing's documents (leasing terms, mileage, early termination, "
             "vehicle return and damage, residual value and down payment, EV leasing, FAQ, privacy "
             "notice). Returns the best matching sections with title, section and text. Use it "
             "before answering any factual question. Documents are mostly in German: searching in "
@@ -130,7 +130,7 @@ class HandoffArgs(BaseModel):
 # Fictional contact details (the company does not exist; 555 marks the number as fake).
 ADVISOR_CONTACT = {
     "phone": "+41 44 555 01 23",
-    "email": "beratung@alpina-leasing.example",
+    "email": "beratung@brunnwald-leasing.example",
     "hours": "Mo-Fr 08:00-18:00",
 }
 HANDOFF_MESSAGE = {

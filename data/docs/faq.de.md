@@ -1,7 +1,7 @@
 # FAQ
 
 ## Vertrag und Voraussetzungen
-**Wer kann bei Alpina Auto Leasing ein Fahrzeug leasen?** Privatpersonen ab 18 Jahren mit Wohnsitz in der Schweiz und Unternehmen mit Sitz in der Schweiz.
+**Wer kann bei Brunnwald Auto Leasing ein Fahrzeug leasen?** Privatpersonen ab 18 Jahren mit Wohnsitz in der Schweiz und Unternehmen mit Sitz in der Schweiz.
 **Wie lange dauert ein Leasingvertrag?** Zwischen 12 und 60 Monaten, wählbar in Schritten von 6 Monaten.
 **Wie hoch ist der Zinssatz?** Der Standardzinssatz beträgt 3.9 % pro Jahr. Ihre persönliche Offerte kann je nach Fahrzeug und Bonität abweichen.
 **Kann ich leasen, ohne dass die Kreditfähigkeit geprüft wird?** Nein. Die Prüfung ist gesetzlich vorgeschrieben und wird von unseren Mitarbeitenden durchgeführt, nicht vom Chat-Assistenten.
@@ -24,4 +24,4 @@
 ## Vertragsende
 **Kann ich das Fahrzeug am Ende kaufen?** Ja, zum Restwert, der in Ihrer Offerte steht.
 **Kann ich den Vertrag vorzeitig beenden?** Ja, mit 30 Tagen Frist auf Monatsende. Es fällt eine Bearbeitungsgebühr von CHF 500 an.
-**Wie erreiche ich den Kundendienst?** Telefon 0800 123 456 (kostenlos, Mo–Fr 8–17 Uhr) oder kundendienst@alpina-leasing.example.
+**Wie erreiche ich den Kundendienst?** Telefon 0800 123 456 (kostenlos, Mo–Fr 8–17 Uhr) oder kundendienst@brunnwald-leasing.example.

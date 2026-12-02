@@ -392,12 +392,13 @@ def test_usage_cost_and_latency_add_up() -> None:
 
 def test_system_prompt_has_a_version_and_the_spec_rules() -> None:
     text, version = load_system_prompt()
-    assert version == "3"
+    assert version == "4"
     assert not text.startswith("<!--")
     for must in ["search_documents", "calculate_leasing_rate", "handoff_to_advisor", "§", "data"]:
         assert must in text
 
 
-def test_the_previous_prompt_version_is_kept_for_evals() -> None:
-    old = PROMPT_PATH.parent / "history" / "system.v2.md"
-    assert load_system_prompt(old)[1] == "2"
+def test_previous_prompt_versions_are_kept_for_evals() -> None:
+    for version in ("2", "3"):
+        old = PROMPT_PATH.parent / "history" / f"system.v{version}.md"
+        assert load_system_prompt(old)[1] == version

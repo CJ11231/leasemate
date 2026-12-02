@@ -13,7 +13,7 @@ You are my coding partner. I'm Chinmay, a final-year ETH Zurich CS student. I'm 
 
 ## 1. What the product does
 
-A chat assistant for customers of a **fictional** Swiss car-leasing company, "Alpina Auto Leasing AG". It:
+A chat assistant for customers of a **fictional** Swiss car-leasing company, "Brunnwald Auto Leasing AG". It:
 1. **Answers questions about leasing terms** using retrieval (RAG) over the company's documents, and cites its sources.
 2. **Calculates leasing rates** by calling a deterministic tool. The LLM never does the arithmetic itself.
 3. **Refuses or hands over** when a question is out of scope, a credit decision, personal financial advice, or something the documents don't cover. In that case it says so and suggests contacting a human advisor.
