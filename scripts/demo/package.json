@@ -1,0 +1,13 @@
+{
+  "name": "leasemate-demo",
+  "private": true,
+  "description": "Records the README demo GIF and screenshots against the live site. Not part of CI: it asks two real questions (~USD 0.002).",
+  "type": "module",
+  "scripts": {
+    "record": "node record.mjs",
+    "gif": "sh make-gif.sh"
+  },
+  "devDependencies": {
+    "playwright": "1.65.2"
+  }
+}
