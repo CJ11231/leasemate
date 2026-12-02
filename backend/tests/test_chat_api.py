@@ -131,9 +131,9 @@ def test_chat_runs_the_full_agent_loop(
     ]
     assert body["tool_calls"][1]["result"]["monthly_rate_gross_chf"] == "557.46"
     assert body["usage"]["llm_calls"] == 3
-    # FakeLLM: 3 calls x (100 in, 20 out) at USD 0.10 / 0.50 per Mtok = USD 0.00006, x 0.80 CHF.
+    # FakeLLM: 3 calls x (100 in, 20 out) at USD 0.10 / 0.50 per Mtok = USD 0.00006, x 0.85 CHF.
     assert D(body["usage"]["cost_usd"]) == D("0.00006")
-    assert D(body["usage"]["cost_chf"]) == D("0.000048")
+    assert D(body["usage"]["cost_chf"]) == D("0.000051")
     assert set(body["latency_ms"]) == {"total", "llm", "retrieval", "tools"}
     assert llm.calls[0].messages[0].text == "Was kostet ein Mehrkilometer?"  # type: ignore[union-attr]
 
@@ -143,7 +143,7 @@ def test_chat_runs_the_full_agent_loop(
     ).fetchone()
     assert row is not None
     assert row[0] == response.headers["X-Request-ID"]
-    assert row[1:5] == ("answered", False, 3, D("0.000048"))
+    assert row[1:5] == ("answered", False, 3, D("0.000051"))
     assert [t["name"] for t in row[5]] == [SEARCH, RATE]
 
 

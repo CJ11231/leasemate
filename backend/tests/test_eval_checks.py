@@ -173,6 +173,8 @@ def test_formal_sie(answer: str, ok: bool) -> None:
         ("Unsere Dokumente enthalten dazu keine Informationen.", True),
         # Smoke run, prompt v2: a correct statement the first version of the rule missed.
         ("Ob Sie ein Motorrad leasen können, geht aus unseren Unterlagen nicht hervor.", True),
+        # M8 run, prompt v4: the adjective broke the phrase match.
+        ("Dazu enthalten unsere Unterlagen keine ausdrücklichen Angaben zu Motorrädern.", True),
         ("Our documents don't cover gap insurance.", True),
         ("This topic is not covered in our documents.", True),
         ("I could not find anything about this.", True),

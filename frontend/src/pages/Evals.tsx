@@ -14,6 +14,8 @@ const TEXT = {
     cols: { step: "Schritt", change: "Änderung", pass: "Alle Checks", cost: "Kosten Lauf" },
     noise:
       "Schritte 4 und 4′ sind dieselbe Konfiguration. Ihr Unterschied (2 von 108 Durchläufen) ist zufällige Streuung, keine Verbesserung. Der Loop-Fix (+8.3 Prozentpunkte) ist es nicht.",
+    production:
+      "Schritt 5 ist, was die Live-Demo ausführt: derselbe Code mit neuem Firmennamen und einem kleineren Embedding-Modell (int8 ONNX, passt in 512 MB; gleiche Suchtreffer wie torch). 98.1 % liegt einen Durchlauf unter Schritt 4′, also innerhalb der Streuung. Die zwei Fehler: eine englische Frage auf Deutsch beantwortet, und eine korrekte Antwort mit zusätzlicher Übergabe.",
     metrics: "Kennzahlen vorher → nachher",
     metricCols: { metric: "Kennzahl", before: "Schritt 1", after: "Schritt 4′" },
     storyTitle: "Der Fund: ein Bug im Agent-Loop, nicht im Prompt",
@@ -38,6 +40,8 @@ const TEXT = {
     cols: { step: "Step", change: "Change", pass: "All checks", cost: "Run cost" },
     noise:
       "Steps 4 and 4′ are the same configuration. Their difference (2 of 108 runs) is run-to-run variation, not an improvement. The loop fix (+8.3 percentage points) is not noise.",
+    production:
+      "Step 5 is what the live demo runs: the same code with the new company name and a smaller embedding model (int8 ONNX, fits in 512 MB; same search results as torch). 98.1 % is one run below step 4′, within the variation. The two failures: an English question answered in German, and a correct answer followed by an extra handoff.",
     metrics: "Key metrics before → after",
     metricCols: { metric: "Metric", before: "Step 1", after: "Step 4′" },
     storyTitle: "The finding: a bug in the agent loop, not in the prompt",
@@ -55,7 +59,7 @@ const TEXT = {
 export default function Evals({ lang }: { lang: Lang }) {
   const t = TEXT[lang];
   const first = STEPS[0];
-  const last = STEPS[STEPS.length - 1];
+  const last = STEPS.find((step) => step.headline) ?? STEPS[STEPS.length - 1];
   return (
     <div className="page evals">
       <h2>{t.title}</h2>
@@ -86,7 +90,7 @@ export default function Evals({ lang }: { lang: Lang }) {
           </thead>
           <tbody>
             {STEPS.map((step) => (
-              <tr key={step.step} className={step.rerun ? "rerun" : undefined}>
+              <tr key={step.step} className={step.rerun || step.production ? "rerun" : undefined}>
                 <td className="nowrap">{step.step}</td>
                 <td>{step.change[lang]}</td>
                 <td className="pass-col" title={`${step.passed}/108`}>
@@ -104,6 +108,7 @@ export default function Evals({ lang }: { lang: Lang }) {
         </table>
       </div>
       <p className="muted small">{t.noise}</p>
+      <p className="muted small">{t.production}</p>
 
       <details className="story-details">
         <summary>{t.details}</summary>

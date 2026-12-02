@@ -194,7 +194,8 @@ _NOT_COVERED = re.compile(
             r"nicht\s+(?:in|aus)\s+unseren\s+(?:unterlagen|dokumenten)",
             r"(?:unterlagen|dokumente\w*)\s+(?:enthalten|nennen|erwähnen|regeln|beantworten)"
             r"\s+(?:dazu\s+|diese\s+frage\s+)?(?:keine|nichts|nicht)",
-            r"keine\s+(?:angaben|informationen|hinweise|regelung)",
+            # one adjective allowed: "keine ausdrücklichen Angaben" (M8 run, prompt v4)
+            r"keine\s+(?:\w+\s+)?(?:angaben|informationen|hinweise|regelung)",
             r"finde\s+ich\s+(?:dazu\s+|darüber\s+)?(?:keine|nichts)",
             r"nicht\s+(?:abgedeckt|geregelt|erwähnt|beschrieben|behandelt)",
             # "geht aus unseren Unterlagen nicht hervor"

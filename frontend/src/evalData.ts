@@ -10,7 +10,9 @@ export type Step = {
   pass: number; // all checks pass, percent of 108 case runs
   passed: number;
   costUsd: string;
-  rerun?: boolean;
+  rerun?: boolean; // same configuration as the step before: the difference is noise
+  headline?: boolean; // the result of the improvement work, shown as "87.0 % → 99.1 %"
+  production?: boolean; // the configuration the live demo runs
 };
 
 export const STEPS: Step[] = [
@@ -61,6 +63,18 @@ export const STEPS: Step[] = [
     passed: 107,
     costUsd: "0.098",
     rerun: true,
+    headline: true,
+  },
+  {
+    step: "5",
+    change: {
+      de: "Live-Konfiguration: Firmenname geändert (Prompt v4) + int8-ONNX-Embeddings statt torch",
+      en: "Live configuration: company renamed (prompt v4) + int8 ONNX embeddings instead of torch",
+    },
+    pass: 98.1,
+    passed: 106,
+    costUsd: "0.101",
+    production: true,
   },
 ];
 

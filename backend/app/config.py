@@ -75,7 +75,7 @@ class Settings(BaseSettings):
     # Cost and stability (M5).
     # Anthropic bills in USD; CHF is derived with this fixed, configured rate (not a live one).
     # Every request row stores the rate it used, so changing it later does not rewrite history.
-    usd_chf_rate: Decimal = Decimal("0.80")
+    usd_chf_rate: Decimal = Decimal("0.85")  # mid-market rate on 2026-12-02
     # Spending cap per calendar day (in budget_timezone). Above it /chat answers 503.
     daily_budget_chf: Decimal = Decimal("0.50")
     budget_timezone: str = "Europe/Zurich"

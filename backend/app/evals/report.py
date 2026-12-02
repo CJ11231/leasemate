@@ -53,7 +53,8 @@ class RetrievalRun:
 
     @property
     def label(self) -> str:
-        return f"{self.meta['retrieval_mode']} @ {self.meta['git_commit']}"
+        base = f"{self.meta['retrieval_mode']} @ {self.meta['git_commit']}"
+        return f"{self.meta['label']} ({base})" if self.meta.get("label") else base
 
 
 def load_run(path: Path, cases: dict[str, EvalCase]) -> AgentRun | RetrievalRun:

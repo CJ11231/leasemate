@@ -33,8 +33,8 @@ services:
       # --- plain settings ---
       - key: DAILY_BUDGET_CHF
         value: "0.50"
-      - key: USD_CHF_RATE # check on deploy day; every request row stores the rate it used
-        sync: false
+      - key: USD_CHF_RATE # mid-market 2026-12-02 (Wise/XE ~0.846); every request row stores it
+        value: "0.85"
       - key: EMBEDDING_THREADS # the free plan has 0.1 CPU
         value: "1"
       - key: LOG_LEVEL

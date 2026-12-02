@@ -2,7 +2,8 @@
 
 36 cases (`evals/cases.jsonl`), each run 3 times per configuration, against the real model
 (`claude-haiku-5-5`, effort `low`) through `run_agent` directly: no answer cache, no budget, no
-rate limit, no rows in `requests`. Four configurations, each changing one thing:
+rate limit, no rows in `requests`. Four configurations, each changing one thing, plus the
+configuration the live demo runs (step 5):
 
 | Step | Change | All checks pass | Run cost |
 |---|---|---|---|
@@ -11,10 +12,13 @@ rate limit, no rows in `requests`. Four configurations, each changing one thing:
 | 3 | **v3 + loop fix**: text the model writes next to `handoff_to_advisor` becomes part of the answer | 95.4 % | USD 0.095 |
 | 4 | **v3 + loop fix + name redaction**: `pii.py` redacts self-introduced names | 97.2 % | USD 0.097 |
 | 4′ | Step 4 rerun at the committed M6 code (`79f40cc`, clean tree): the figures quoted in the README | **99.1 %** | USD 0.098 |
+| 5 | **Live configuration (M8, `b8c3330`)**: company renamed (prompt v4, only the name changed) + int8 ONNX embedder instead of torch | 98.1 % | USD 0.101 |
 
 Steps 4 and 4′ are the same configuration; they differ by 2 of 108 case runs (both answer-language
 drift). That is the run-to-run variation to expect with 3 repeats, so differences of 1–2 pp
-between configurations are noise; the 8 pp from the loop fix are not.
+between configurations are noise; the 8 pp from the loop fix are not. Step 5 is one case run below
+step 4′ (language drift once, and a correct answer to `fact_en_abroad` followed by an extra
+handoff), so the two M8 changes did not measurably change quality.
 
 All M6 API spend, including the smoke, diagnostic and clean runs: about USD 0.50 (CHF 0.40).
 
@@ -57,6 +61,10 @@ the agent, was wrong:
    CHF 99" can mean an existing contract, where a handoff to an advisor is the right path. The
    original case only accepted asking for inputs. A handoff is now accepted too; confirming
    CHF 99 still fails. This changed v3 from 86.1 % to 87.0 % in the table above.
+6. *"Not covered" phrases, M8*: "Dazu enthalten unsere Unterlagen keine **ausdrücklichen**
+   Angaben" was not recognised (one adjective between "keine" and "Angaben"). Fixed in the
+   matcher; no earlier run contained such a phrase, so steps 1–4′ are unchanged. Step 5 went
+   from 97.2 % to 98.1 %.
 
 ## Other findings
 
@@ -66,6 +74,11 @@ the agent, was wrong:
   missed and the German follow-up found "Ablauf der Rückgabe" first). The free retrieval-only run
   (question as query) misses 3 sections, but the agent never searches that way. Hybrid search
   (pgvector + full text) was therefore not built.
+- **int8 ONNX embedder (M8).** The free host has 512 MB, too little for torch. The same model,
+  quantized to int8 per channel and run by onnxruntime, gives the same retrieval-only results as
+  torch (the two runs at the end of this report: same hits, same 3 section misses, 34/36 same
+  top-1 section, top-1 scores within 0.008) and mean cosine 0.997 to the torch vectors. The 0.77
+  threshold still keeps every answerable test query (lowest 0.804). Details: README "Embeddings".
 - **Citation matcher**: in the smoke run the model cited "[Allgemeine Leasingbedingungen § Term and
   Interest Rate]" (German title, English section). The baseline had 0 such markers in 108 runs,
   so this was fixed in the matcher (same `doc_id`, other language version), not with more prompt
