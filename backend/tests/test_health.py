@@ -30,3 +30,14 @@ def test_request_id_is_generated_and_echoed() -> None:
     assert len(generated) == 32
     echoed = client.get("/health", headers={"X-Request-ID": "abc-123"})
     assert echoed.headers["X-Request-ID"] == "abc-123"
+
+
+def test_cross_origin_responses_expose_retry_after_and_request_id() -> None:
+    # The deployed frontend calls the API from another origin; without this the browser hides
+    # Retry-After and the rate-limit message cannot say how long to wait.
+    response = client.get("/health", headers={"Origin": "http://localhost:5173"})
+    header = response.headers["Access-Control-Expose-Headers"]
+    exposed = {h.strip().lower() for h in header.split(",")}
+    assert {"retry-after", "x-request-id"} <= exposed
+    foreign = client.get("/health", headers={"Origin": "https://evil.example"})
+    assert "Access-Control-Allow-Origin" not in foreign.headers

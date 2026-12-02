@@ -21,6 +21,9 @@ app.add_middleware(
     allow_origins=[o.strip() for o in settings.cors_origins.split(",")],
     allow_methods=["GET", "POST"],
     allow_headers=["*"],
+    # Cross-origin, browsers hide all but a few response headers from JavaScript. The chat UI
+    # reads Retry-After to say how long to wait, and X-Request-ID helps when reporting a problem.
+    expose_headers=["Retry-After", "X-Request-ID"],
 )
 app.include_router(health.router)
 app.include_router(chat.router)
